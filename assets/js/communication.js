@@ -1,4 +1,4 @@
-/* AgencyOS — Communication (internal + client threads) and Files & deliverables. */
+/* Maxagency OS — Communication (internal + client threads) and Files & deliverables. */
 (function (AOS) {
   'use strict';
   const U = AOS.U, esc = U.esc;

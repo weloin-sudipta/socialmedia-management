@@ -1,4 +1,4 @@
-/* AgencyOS — shared utilities. Everything hangs off window.AOS. */
+/* Maxagency OS — shared utilities. Everything hangs off window.AOS. */
 window.AOS = window.AOS || {};
 
 (function (AOS) {

@@ -1,4 +1,4 @@
-/* AgencyOS — application shell: role navigation, topbar, theme, search, notifications, boot. */
+/* Maxagency OS — application shell: role navigation, topbar, theme, search, notifications, boot. */
 (function (AOS) {
   'use strict';
   const U = AOS.U, S = AOS.Store, UI = AOS.UI, Auth = AOS.Auth, esc = U.esc;
@@ -55,6 +55,23 @@
     ],
   };
 
+  /* Language: translates navigation + top bar chrome (demo scope — page content stays English). */
+  const LANGS = { en: 'English', hi: 'हिन्दी (Hindi)', bn: 'বাংলা (Bengali)' };
+  const TR = {
+    hi: { Workspace: 'वर्कस्पेस', Team: 'टीम', Marketing: 'मार्केटिंग', Collaboration: 'सहयोग', Business: 'व्यवसाय', Insights: 'इनसाइट्स', 'My Work': 'मेरा काम', Account: 'खाता', 'Your Business': 'आपका व्यवसाय', 'Work With Us': 'हमारे साथ काम', Platform: 'प्लेटफ़ॉर्म',
+      Overview: 'ओवरव्यू', Clients: 'क्लाइंट', Leads: 'लीड्स', Projects: 'प्रोजेक्ट्स', Tasks: 'टास्क', Employees: 'कर्मचारी', Teams: 'टीमें', 'Social Studio': 'सोशल स्टूडियो', 'Content Calendar': 'कंटेंट कैलेंडर', 'Activity Hub': 'एक्टिविटी हब', Communication: 'संचार', Reports: 'रिपोर्ट्स', Subscriptions: 'सब्सक्रिप्शन', Settings: 'सेटिंग्स',
+      'My Team': 'मेरी टीम', 'Work Logs': 'वर्क लॉग', 'My Dashboard': 'मेरा डैशबोर्ड', 'My Tasks': 'मेरे टास्क', 'My Projects': 'मेरे प्रोजेक्ट्स', 'Daily Work Log': 'दैनिक वर्क लॉग', 'My Leads': 'मेरी लीड्स', 'Profile & Settings': 'प्रोफ़ाइल और सेटिंग्स', 'Social Performance': 'सोशल परफॉर्मेंस', 'Monthly Reports': 'मासिक रिपोर्ट', Messages: 'संदेश', 'Files & Deliverables': 'फ़ाइलें और डिलीवरेबल्स', Billing: 'बिलिंग', Updates: 'अपडेट्स',
+      Agencies: 'एजेंसियाँ', 'Agency Admins': 'एजेंसी एडमिन', 'Subscription Plans': 'सब्सक्रिप्शन प्लान', 'Subscription Requests': 'सब्सक्रिप्शन अनुरोध', 'Platform Users': 'प्लेटफ़ॉर्म यूज़र्स', Payments: 'भुगतान',
+      'Quick Create': 'जल्दी बनाएँ', Search: 'खोजें…', Home: 'होम' },
+    bn: { Workspace: 'ওয়ার্কস্পেস', Team: 'টিম', Marketing: 'মার্কেটিং', Collaboration: 'সহযোগিতা', Business: 'ব্যবসা', Insights: 'ইনসাইটস', 'My Work': 'আমার কাজ', Account: 'অ্যাকাউন্ট', 'Your Business': 'আপনার ব্যবসা', 'Work With Us': 'আমাদের সাথে কাজ', Platform: 'প্ল্যাটফর্ম',
+      Overview: 'ওভারভিউ', Clients: 'ক্লায়েন্ট', Leads: 'লিড', Projects: 'প্রজেক্ট', Tasks: 'টাস্ক', Employees: 'কর্মী', Teams: 'টিমগুলি', 'Social Studio': 'সোশ্যাল স্টুডিও', 'Content Calendar': 'কনটেন্ট ক্যালেন্ডার', 'Activity Hub': 'অ্যাক্টিভিটি হাব', Communication: 'যোগাযোগ', Reports: 'রিপোর্ট', Subscriptions: 'সাবস্ক্রিপশন', Settings: 'সেটিংস',
+      'My Team': 'আমার টিম', 'Work Logs': 'কাজের লগ', 'My Dashboard': 'আমার ড্যাশবোর্ড', 'My Tasks': 'আমার টাস্ক', 'My Projects': 'আমার প্রজেক্ট', 'Daily Work Log': 'দৈনিক কাজের লগ', 'My Leads': 'আমার লিড', 'Profile & Settings': 'প্রোফাইল ও সেটিংস', 'Social Performance': 'সোশ্যাল পারফরম্যান্স', 'Monthly Reports': 'মাসিক রিপোর্ট', Messages: 'বার্তা', 'Files & Deliverables': 'ফাইল ও ডেলিভারেবল', Billing: 'বিলিং', Updates: 'আপডেট',
+      Agencies: 'এজেন্সি', 'Agency Admins': 'এজেন্সি অ্যাডমিন', 'Subscription Plans': 'সাবস্ক্রিপশন প্ল্যান', 'Subscription Requests': 'সাবস্ক্রিপশন অনুরোধ', 'Platform Users': 'প্ল্যাটফর্ম ইউজার', Payments: 'পেমেন্ট',
+      'Quick Create': 'দ্রুত তৈরি', Search: 'খুঁজুন…', Home: 'হোম' },
+  };
+  const lang = () => { try { return localStorage.getItem('aos.lang') || 'en'; } catch (e) { return 'en'; } };
+  const t = (str) => (TR[lang()] || {})[str] || str;
+
   const App = {
     NAV,
 
@@ -71,6 +88,7 @@
     boot(path) {
       const root = document.getElementById('root');
       if (!Auth.user) { App.showLogin(); return; }
+      document.documentElement.lang = lang();
       root.innerHTML = App.shellHtml();
       App.bindShell();
       App.setTheme(App.theme());
@@ -84,7 +102,7 @@
       const p = AOS.Router.path();
       if (p && p !== 'login' && p !== 'home') App._after = p + AOS.Router.search();
       if (p !== 'login') AOS.Router.setUrl('login', true);
-      document.title = 'Sign in · AgencyOS';
+      document.title = 'Sign in · Maxagency OS';
       AOS.renderLogin(document.getElementById('root'));
       App.setTheme(App.theme());
     },
@@ -109,34 +127,66 @@
       const u = Auth.user, meta = Auth.ROLE_META[u.role];
       const collapsed = localStorage.getItem('aos.sidebar') === 'collapsed';
       const org = u.role === 'super' ? 'Platform Console' : u.role === 'client' ? (AOS.Calc.clientName(u.clientId) + ' · Portal') : (S.db.settings.agencyName || 'Agency');
-      const nav = NAV[u.role].map((it) => it.group ? `<div class="sb-group">${esc(it.group)}</div>`
-        : `<a class="sb-link" href="${it[0]}" data-nav="${it[0]}" ${collapsed ? `data-tip="${esc(it[1])}" data-tip-pos="right"` : ''}>${UI.icon(it[2])}<span>${esc(it[1])}</span>${it[3] ? `<span class="cnt hidden" data-count="${it[0]}"></span>` : ''}</a>`).join('');
+      const nav = NAV[u.role].map((it) => it.group ? `<div class="sb-group">${esc(t(it.group))}</div>`
+        : `<a class="sb-link" href="${it[0]}" data-nav="${it[0]}" ${collapsed ? `data-tip="${esc(t(it[1]))}" data-tip-pos="right"` : ''}>${UI.icon(it[2])}<span>${esc(t(it[1]))}</span>${it[3] ? `<span class="cnt hidden" data-count="${it[0]}"></span>` : ''}</a>`).join('');
       const person = u.employeeId ? AOS.Calc.person(u.employeeId) : { name: u.name, photo: u.photo };
+      const quick = App.quickItems();
+      const hasChat = NAV[u.role].some((it) => it[0] === 'messages');
       return `<div class="shell ${collapsed ? 'collapsed' : ''}" id="shell">
         <aside class="sidebar" aria-label="Main navigation">
-          <a class="sb-brand" href="home"><span class="sb-logo">${UI.icon('orbit')}</span><span class="sb-name">AgencyOS<small class="truncate">${esc(org)}</small></span></a>
+          <div class="sb-brand"><a class="sb-home" href="home"><span class="sb-logo">${UI.icon('orbit')}</span><span class="sb-name">Maxagency <em>OS</em><small class="truncate">${esc(org)}</small></span></a>
+            <button class="sb-collapse collapse-toggle" data-collapse aria-label="Collapse sidebar">${UI.icon(collapsed ? 'panel-left-open' : 'panel-left-close')}</button></div>
           <nav class="sb-nav">${nav}</nav>
           <div class="sb-foot">
-            <div class="sb-user">${UI.avatar(person, 'md')}<div class="info"><div class="fw-6 truncate" style="font-size:13px">${esc(u.name)}</div><span class="role-pill tone-${meta.tone}">${meta.label}</span></div>
-              <button class="btn btn-ghost btn-icon btn-sm" data-user-menu aria-label="Account menu">${UI.icon('ellipsis-vertical')}</button></div>
+            <div class="sb-user">${UI.avatar(person, 'md')}<div class="info"><div class="nm truncate">${esc(u.name)}</div><span class="role-pill">${meta.label}</span></div>
+              <button class="sb-out" data-logout aria-label="Sign out" data-tip="Sign out" data-tip-pos="top">${UI.icon('log-out')}</button></div>
           </div>
         </aside>
         <div class="overlay" data-close-sidebar></div>
         <div class="main">
           <header class="topbar">
             <button class="icon-btn menu-toggle" data-open-sidebar aria-label="Open menu">${UI.icon('menu')}</button>
-            <button class="icon-btn collapse-toggle" data-collapse aria-label="Collapse sidebar" data-tip="${collapsed ? 'Expand' : 'Collapse'} sidebar" data-tip-pos="bottom">${UI.icon(collapsed ? 'panel-left-open' : 'panel-left-close')}</button>
-            <div class="tb-search">${UI.icon('search')}<input class="input" placeholder="${u.role === 'client' ? 'Search projects, posts, pages…' : 'Search clients, projects, tasks, leads…'}" data-open-search readonly aria-label="Open search"><span class="kbd">Ctrl K</span></div>
+            <div class="tb-search"><span class="tb-search-ic">${UI.icon('search')}</span><input class="input" placeholder="${lang() !== 'en' ? esc(t('Search')) : u.role === 'client' ? 'Search projects, posts, pages…' : 'Search clients, projects, tasks, leads…'}" data-open-search readonly aria-label="Open search"><span class="kbd">Ctrl K</span></div>
             <div class="tb-right">
-              ${u.role !== 'super' && u.role !== 'client' && Auth.can('post.create') ? `<a class="btn btn-primary btn-sm hide-sm" href="social/compose">${UI.icon('plus')}Create post</a>` : ''}
-              <button class="icon-btn" data-switch aria-label="Switch demo account" data-tip="Switch demo role" data-tip-pos="bottom">${UI.icon('repeat-2')}</button>
-              <button class="icon-btn" data-theme-toggle aria-label="Toggle dark mode" data-tip-pos="bottom">${UI.icon('moon')}</button>
-              <button class="icon-btn" data-notifs aria-label="Notifications" data-tip="Notifications" data-tip-pos="bottom">${UI.icon('bell')}<span class="dot hidden" data-notif-count></span></button>
+              ${quick.length ? `<button class="btn btn-primary tb-quick" data-quick aria-haspopup="menu">${UI.icon('plus')}<span class="hide-sm">${esc(t('Quick Create'))}</span>${UI.icon('chevron-down', 'ico-sm')}</button>` : ''}
+              <button class="tb-theme" data-theme-toggle aria-label="Toggle dark mode" data-tip-pos="bottom">${UI.icon('sun')}</button>
+              <div class="tb-tools">
+                <button class="tb-tool t-lang" data-lang aria-label="Change language" data-tip="Language" data-tip-pos="bottom">${UI.icon('languages')}</button>
+                <button class="tb-tool t-full hide-sm" data-fullscreen aria-label="Toggle full screen" data-tip="Full screen" data-tip-pos="bottom">${UI.icon('maximize')}</button>
+                ${hasChat ? `<a class="tb-tool t-chat" href="messages" aria-label="Chats" data-tip="Chats" data-tip-pos="bottom">${UI.icon('messages-square')}</a>` : ''}
+                <button class="tb-tool t-bell" data-notifs aria-label="Notifications" data-tip="Notifications" data-tip-pos="bottom">${UI.icon('bell')}<span class="dot hidden" data-notif-count></span></button>
+              </div>
+              <button class="tb-user" data-user-menu aria-label="Account menu">${UI.avatar(person, 'sm')}<span class="hide-sm"><b>${esc((u.name || '').split(' ')[0])}</b><small>${meta.label}</small></span>${UI.icon('chevron-down', 'ico-sm')}</button>
             </div>
           </header>
+          <div class="page-strip"><h2 data-strip-title></h2><nav class="strip-crumbs" aria-label="Breadcrumb" data-strip-crumbs></nav></div>
           <main id="page" tabindex="-1"></main>
         </div>
       </div>`;
+    },
+
+    /** Quick Create menu entries the current role is allowed to use */
+    quickItems() {
+      const can = (a) => Auth.can(a), go = (p) => () => AOS.Router.go(p);
+      return [
+        can('client.create') && { label: 'New client', icon: 'user-plus', onClick: go('clients/new') },
+        can('project.create') && AOS.Projects && { label: 'New project', icon: 'folder-plus', onClick: () => AOS.Projects.openForm({}) },
+        can('task.create') && AOS.Tasks && { label: 'New task', icon: 'list-plus', onClick: () => AOS.Tasks.openForm({}) },
+        can('post.create') && !Auth.is('client') && { label: 'New social post', icon: 'send', onClick: go('social/compose') },
+        can('lead.create') && AOS.Leads && { label: 'New lead', icon: 'magnet', onClick: () => AOS.Leads.openForm({}) },
+        can('sub.manage') && AOS.Subs && { label: 'New subscription', icon: 'receipt', onClick: () => AOS.Subs.openForm({}) },
+      ].filter(Boolean);
+    },
+
+    toggleFullscreen() {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => UI.toast('Full screen is not available in this browser.', 'error'));
+    },
+
+    setLang(code) {
+      try { localStorage.setItem('aos.lang', code); } catch (e) { /* private mode */ }
+      App.boot(AOS.Router.path() + AOS.Router.search());
+      if (code !== 'en') UI.toast(`Menu language set to ${LANGS[code]}. Page content stays in English in this demo.`, 'info');
     },
 
     bindShell() {
@@ -154,15 +204,19 @@
       U.on(shell, 'click', '[data-open-search]', () => App.openSearch());
       U.on(shell, 'keydown', '[data-open-search]', (e) => { if (e.key === 'Enter' || e.key === ' ' || e.key.length === 1) { e.preventDefault(); App.openSearch(); } });
       U.on(shell, 'click', '[data-notifs]', (e, el) => App.openNotifications(el));
-      U.on(shell, 'click', '[data-switch]', (e, el) => App.openSwitcher(el));
+      U.on(shell, 'click', '[data-quick]', (e, el) => UI.menu(el, App.quickItems(), { align: 'right' }));
+      U.on(shell, 'click', '[data-fullscreen]', () => App.toggleFullscreen());
+      U.on(shell, 'click', '[data-logout]', () => App.logout());
+      U.on(shell, 'click', '[data-lang]', (e, el) => UI.menu(el, [{ header: 'Menu language' }, ...Object.entries(LANGS).map(([code, label]) => ({ label: (lang() === code ? '✓ ' : '') + label, icon: 'languages', onClick: () => App.setLang(code) }))], { align: 'right' }));
       U.on(shell, 'click', '[data-user-menu]', (e, el) => UI.menu(el, [
-        { header: Auth.user.email },
+        { header: `${Auth.user.name} · ${Auth.user.email}` },
         { label: 'Profile & settings', icon: 'settings', href: 'settings' },
         { label: App.theme() === 'dark' ? 'Light mode' : 'Dark mode', icon: App.theme() === 'dark' ? 'sun' : 'moon', onClick: () => App.setTheme(App.theme() === 'dark' ? 'light' : 'dark') },
+        { label: 'Language', icon: 'languages', onClick: () => UI.menu(el, Object.entries(LANGS).map(([code, label]) => ({ label: (lang() === code ? '✓ ' : '') + label, onClick: () => App.setLang(code) })), { align: 'right' }) },
         { label: 'Switch demo account', icon: 'repeat-2', onClick: () => App.openSwitcher(el) },
         { sep: true },
         { label: 'Sign out', icon: 'log-out', danger: true, onClick: () => App.logout() },
-      ], { align: 'left' }));
+      ], { align: 'right' }));
     },
 
     setActiveNav(path) {
@@ -174,6 +228,13 @@
         a.classList.toggle('active', on);
         if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
       });
+      // page strip: section title + "Group / Page" crumb from the role's nav
+      let group = '', label = '';
+      for (const it of NAV[Auth.user.role]) { if (it.group) group = it.group; else if (it[0] === key) { label = it[1]; break; } }
+      if (!label) { const r = AOS.Router.current && AOS.Router.current.route; label = r && typeof r.title === 'string' ? r.title : ''; group = ''; }
+      const st = document.querySelector('[data-strip-title]'), sc = document.querySelector('[data-strip-crumbs]');
+      if (st) st.textContent = t(label || 'Home');
+      if (sc) sc.innerHTML = `<a href="home">${esc(t('Home'))}</a>${group ? `<span>/</span><span>${esc(t(group))}</span>` : ''}${label ? `<span>/</span><b>${esc(t(label))}</b>` : ''}`;
     },
 
     refreshBadges() {
@@ -275,6 +336,11 @@
   document.addEventListener('click', (e) => {
     const t = e.target.closest('[data-theme-toggle]');
     if (t) App.setTheme(App.theme() === 'dark' ? 'light' : 'dark');
+  });
+
+  document.addEventListener('fullscreenchange', () => {
+    const b = document.querySelector('[data-fullscreen]');
+    if (b) b.innerHTML = UI.icon(document.fullscreenElement ? 'minimize' : 'maximize');
   });
 
   AOS.App = App;

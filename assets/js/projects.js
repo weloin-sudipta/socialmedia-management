@@ -1,4 +1,4 @@
-/* AgencyOS — Project management: list (table / kanban / cards), form, detail workspace. */
+/* Maxagency OS — Project management: list (table / kanban / cards), form, detail workspace. */
 (function (AOS) {
   'use strict';
   const U = AOS.U, S = AOS.Store, C = AOS.C, Calc = AOS.Calc, UI = AOS.UI, Auth = AOS.Auth, Scope = AOS.Scope, esc = U.esc;

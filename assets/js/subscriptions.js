@@ -1,4 +1,4 @@
-/* AgencyOS — client subscriptions & manual (partial) payment tracking.
+/* Maxagency OS — client subscriptions & manual (partial) payment tracking.
  * Financial records live here, separate from client marketing growth metrics.
  */
 (function (AOS) {

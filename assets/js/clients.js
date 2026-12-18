@@ -1,4 +1,4 @@
-/* AgencyOS — client management: listing, 5-step onboarding wizard, client workspace. */
+/* Maxagency OS — client management: listing, 5-step onboarding wizard, client workspace. */
 (function (AOS) {
   'use strict';
   const U = AOS.U, S = AOS.Store, UI = AOS.UI, C = AOS.C, Calc = AOS.Calc, Auth = AOS.Auth, esc = U.esc;

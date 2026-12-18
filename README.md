@@ -1,4 +1,4 @@
-# AgencyOS — Agency Management Platform (Demo)
+# Maxagency OS — Agency Management Platform (Demo)
 
 A frontend-only, fully interactive SaaS prototype for marketing agencies. It covers clients, projects, tasks, Social Studio publishing, leads, subscriptions with partial payments, activity feeds, communication and a client portal. There are five role-based workspaces in one app.
 

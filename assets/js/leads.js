@@ -1,4 +1,4 @@
-/* AgencyOS — Lead management (CRM). */
+/* Maxagency OS — Lead management (CRM). */
 (function (AOS) {
   'use strict';
   const U = AOS.U, esc = U.esc;

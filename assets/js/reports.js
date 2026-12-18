@@ -1,4 +1,4 @@
-/* AgencyOS — Reports & analytics (agency, manager, platform, client). */
+/* Maxagency OS — Reports & analytics (agency, manager, platform, client). */
 (function (AOS) {
   'use strict';
   const U = AOS.U, esc = U.esc;
@@ -267,7 +267,7 @@
       }[Auth.role];
       el.innerHTML = UI.pageHeader({
         title: Auth.is('super') ? 'Platform Reports' : 'Reports & Analytics',
-        desc: Auth.is('super') ? 'Revenue, subscriptions and agency growth across AgencyOS. Agency-private data (clients, conversations) is not included.' : Auth.is('manager') ? 'Delivery, team and marketing performance for the projects you manage.' : 'Agency-wide insight into growth, revenue, delivery, marketing and lead generation.',
+        desc: Auth.is('super') ? 'Revenue, subscriptions and agency growth across Maxagency OS. Agency-private data (clients, conversations) is not included.' : Auth.is('manager') ? 'Delivery, team and marketing performance for the projects you manage.' : 'Agency-wide insight into growth, revenue, delivery, marketing and lead generation.',
         actions: `<select class="select" data-range aria-label="Date range" style="width:auto">${UI.options([{ value: 30, label: 'Last 30 days' }, { value: 90, label: 'Last 90 days' }, { value: 180, label: 'Last 6 months' }, { value: 365, label: 'Last 12 months' }], days)}</select><button class="btn" data-print>${UI.icon('printer')}Print</button>`,
       }) + '<div data-tabs></div>';
       const tabs = UI.tabs(el.querySelector('[data-tabs]'), { key: 'tab', tabs: tabsByRole.map(([id, label, icon]) => ({ id, label, icon, render: (p) => Sections[id](p, days) })) });

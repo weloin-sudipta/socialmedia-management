@@ -1,4 +1,4 @@
-/* AgencyOS — Task management: list (table/kanban), form, detail, submit → review → approve workflow. */
+/* Maxagency OS — Task management: list (table/kanban), form, detail, submit → review → approve workflow. */
 (function (AOS) {
   'use strict';
   const U = AOS.U, S = AOS.Store, C = AOS.C, Calc = AOS.Calc, UI = AOS.UI, Auth = AOS.Auth, Scope = AOS.Scope, esc = U.esc;

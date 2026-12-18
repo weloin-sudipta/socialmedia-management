@@ -1,4 +1,4 @@
-/* AgencyOS — role dashboards (route 'home'). One route, five distinct bento layouts. */
+/* Maxagency OS — role dashboards (route 'home'). One route, five distinct bento layouts. */
 (function (AOS) {
   'use strict';
   const U = AOS.U, S = AOS.Store, UI = AOS.UI, C = AOS.C, Calc = AOS.Calc, Auth = AOS.Auth, Scope = AOS.Scope, esc = U.esc, R = AOS.Router;
@@ -133,7 +133,8 @@
     const publishedTargets = posts.flatMap((p) => p.targets.filter((t) => t.status === 'Published'));
     const ls = Calc.leadStats(leads);
     const awaiting = tasks.filter((t) => ['Submitted', 'Under Review'].includes(t.status));
-    el.innerHTML = UI.pageHeader({ title: `${greet()}, ${esc(firstName())}`, desc: `Here's what's happening at ${esc(S.db.settings.agencyName)} — ${today()}.`, actions: `<a class="btn" href="reports">${UI.icon('bar-chart-3')}Reports</a><a class="btn" href="projects">${UI.icon('folder-plus')}Projects</a><a class="btn btn-primary" href="clients/new">${UI.icon('user-plus')}Add New Client</a>` })
+    el.innerHTML = UI.welcome({ title: `${greet()}, ${esc(firstName())}`, date: today(), desc: `Here's what's happening at ${esc(S.db.settings.agencyName)} today — <b>${awaiting.length}</b> task${awaiting.length === 1 ? '' : 's'} waiting for review.`, actions: `<a class="btn" href="reports">${UI.icon('bar-chart-3')}Reports</a><a class="btn btn-primary" href="clients/new">${UI.icon('user-plus')}Add New Client</a>`,
+        stats: [{ label: 'Active clients', value: clients.filter((c) => c.status === 'Active').length }, { label: 'Active projects', value: projects.filter((p) => p.status === 'Active').length }, { label: 'Team members', value: emps.length, dot: true }] })
       + `<div class="stats dense stagger" style="margin-bottom:16px">
         ${UI.stat({ label: 'Total clients', value: clients.length, icon: 'users-round', href: 'clients' })}
         ${UI.stat({ label: 'Active clients', value: clients.filter((c) => c.status === 'Active').length, icon: 'user-check', tone: 'success', href: 'clients' })}
@@ -172,7 +173,8 @@
     const team = Scope.employees().filter((e) => e.id !== Auth.empId);
     const postsAwait = Scope.posts().filter((p) => p.status === 'Awaiting Approval' && p.approvals.manager.status === 'Pending');
     const risky = tasks.filter((t) => open(t) && Calc.taskFlags(t).some((f) => ['overdue', 'due-today', 'due-soon'].includes(f)));
-    el.innerHTML = UI.pageHeader({ title: `${greet()}, ${esc(firstName())}`, desc: `${review.length} item${review.length === 1 ? '' : 's'} waiting for your review · ${today()}`, actions: `<button class="btn" data-new-project>${UI.icon('folder-plus')}New project</button><button class="btn btn-primary" data-new-task>${UI.icon('plus')}Create task</button>` })
+    el.innerHTML = UI.welcome({ title: `${greet()}, ${esc(firstName())}`, date: today(), desc: `<b>${review.length}</b> item${review.length === 1 ? '' : 's'} waiting for your review and <b>${risky.length}</b> task${risky.length === 1 ? '' : 's'} at risk.`, actions: `<button class="btn" data-new-project>${UI.icon('folder-plus')}New project</button><button class="btn btn-primary" data-new-task>${UI.icon('plus')}Create task</button>`,
+        stats: [{ label: 'My projects', value: projects.length }, { label: 'Awaiting review', value: review.length }, { label: 'Team members', value: team.length, dot: true }] })
       + `<div class="stats dense stagger" style="margin-bottom:16px">
         ${UI.stat({ label: 'My projects', value: projects.filter((p) => p.status === 'Active').length, icon: 'folder-kanban', href: 'projects', foot: `${projects.length} total` })}
         ${UI.stat({ label: 'Awaiting my review', value: review.length, icon: 'user-check', tone: 'purple', href: 'tasks' })}
@@ -212,7 +214,8 @@
     const todays = mine.filter((t) => U.isToday(t.deadline) || (t.status === 'In Progress'));
     const perf = Calc.employeePerf(Auth.empId);
     const loggedToday = S.all('worklogs').some((w) => w.employeeId === Auth.empId && U.isToday(w.date));
-    el.innerHTML = UI.pageHeader({ title: `${greet()}, ${esc(firstName())} 👋`, desc: `${mine.length} open task${mine.length === 1 ? '' : 's'} · ${today()}`, actions: `<button class="btn" data-log>${UI.icon('notebook-pen')}Daily work log</button><a class="btn btn-primary" href="social/compose">${UI.icon('plus')}Create post</a>` })
+    el.innerHTML = UI.welcome({ title: `${greet()}, ${esc(firstName())} 👋`, date: today(), desc: `You have <b>${mine.length}</b> open task${mine.length === 1 ? '' : 's'}${todays.length ? `, ${todays.length} of them for today` : ''}.`, actions: `<button class="btn" data-log>${UI.icon('notebook-pen')}Daily work log</button><a class="btn btn-primary" href="social/compose">${UI.icon('plus')}Create post</a>`,
+        stats: [{ label: 'Open tasks', value: mine.length }, { label: 'For today', value: todays.length }, { label: 'Performance', value: perf.score, dot: true }] })
       + (loggedToday ? '' : `<div style="margin-bottom:16px">${UI.callout(`You haven't posted today's work report yet. <button class="btn btn-xs btn-soft" data-log style="margin-left:6px">Add it now</button>`, 'warning', 'notebook-pen')}</div>`)
       + `<div class="stats dense stagger" style="margin-bottom:16px">
         ${UI.stat({ label: 'My open tasks', value: mine.length, icon: 'list-checks', href: 'tasks' })}

@@ -1,59 +1,74 @@
-/* AgencyOS — design tokens + base */
+/* Maxagency OS — design tokens + base (forest green, Linear-clean) */
 :root {
   --font: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --bg: #f4f5f9;
+  --font-head: 'Lexend', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --bg: #f3f4f6;
   --surface: #ffffff;
-  --surface-2: #f8f9fb;
-  --surface-3: #f1f3f7;
-  --border: #e7e9f0;
-  --border-strong: #d6d9e3;
-  --text: #0f1222;
-  --text-2: #475069;
-  --muted: #8a90a6;
-  --primary: #5b4ef5;
-  --primary-600: #4a3de0;
-  --primary-soft: #eeecff;
+  --surface-2: #f7f8f9;
+  --surface-3: #eff1f3;
+  --border: #e4e7eb;
+  --border-strong: #d2d6dc;
+  --text: #111827;
+  --text-2: #4b5563;
+  --muted: #8b93a1;
+  --primary: #0f6b4f;
+  --primary-600: #0b5940;
+  --primary-soft: #e3f2ec;
   --primary-ink: #ffffff;
-  --success: #12a370; --success-soft: #e4f7ef;
-  --warning: #e48a0b; --warning-soft: #fff3df;
-  --danger: #e5484d; --danger-soft: #fdecec;
-  --info: #2e7cf6; --info-soft: #e7f0ff;
-  --purple: #8b5cf6; --purple-soft: #f1ebff;
-  --pink: #e8489a; --pink-soft: #fde9f3;
-  --neutral-soft: #eef0f4;
-  --shadow-sm: 0 1px 2px rgba(16, 24, 40, .04);
-  --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 4px 16px -6px rgba(16, 24, 40, .08);
-  --shadow-lg: 0 24px 48px -12px rgba(16, 24, 40, .22);
-  --radius: 14px;
-  --radius-sm: 10px;
-  --radius-lg: 18px;
-  --sidebar-w: 252px;
+  --success: #12875f; --success-soft: #e2f5ec;
+  --warning: #d98a06; --warning-soft: #fdf3dc;
+  --danger: #dc3c3c; --danger-soft: #fdeaea;
+  --info: #2563a8; --info-soft: #e6eff9;
+  --purple: #7c4dcc; --purple-soft: #f0eafb;
+  --pink: #d23d84; --pink-soft: #fbe8f1;
+  --neutral-soft: #eceff2;
+  --sb-bg: #0c2a23;
+  --sb-bg-2: #113529;
+  --sb-text: #c6d4ce;
+  --sb-muted: #7d978e;
+  --sb-border: rgba(255, 255, 255, .07);
+  --sb-active: #4d3f1e;
+  --sb-active-text: #ffffff;
+  --hero-1: #0f4a3a; --hero-2: #0a2a22;
+  --gold: #d9a43b;
+  --shadow-sm: 0 1px 2px rgba(17, 24, 39, .04);
+  --shadow: 0 1px 2px rgba(17, 24, 39, .05), 0 4px 14px -6px rgba(17, 24, 39, .08);
+  --shadow-lg: 0 24px 48px -12px rgba(17, 24, 39, .22);
+  --radius: 8px;
+  --radius-sm: 6px;
+  --radius-lg: 10px;
+  --sidebar-w: 248px;
   --sidebar-w-collapsed: 74px;
-  --topbar-h: 62px;
+  --topbar-h: 64px;
   --ease: cubic-bezier(.2, .8, .2, 1);
   color-scheme: light;
 }
 
 :root[data-theme="dark"] {
-  --bg: #0a0c13;
-  --surface: #11141e;
-  --surface-2: #151925;
-  --surface-3: #1b2030;
-  --border: #222839;
-  --border-strong: #2e3549;
-  --text: #e9ebf3;
-  --text-2: #aab0c5;
-  --muted: #6f7690;
-  --primary: #7c71ff;
-  --primary-600: #6b5ff5;
-  --primary-soft: #221f45;
-  --success: #2fc48d; --success-soft: #0f2a21;
-  --warning: #f3a53a; --warning-soft: #2e220f;
-  --danger: #ff6b6f; --danger-soft: #331618;
-  --info: #5b9dff; --info-soft: #132340;
-  --purple: #a58bff; --purple-soft: #231b40;
-  --pink: #ff6fb5; --pink-soft: #361528;
-  --neutral-soft: #1c2131;
+  --bg: #0b1210;
+  --surface: #111a17;
+  --surface-2: #15201c;
+  --surface-3: #1b2824;
+  --border: #22312c;
+  --border-strong: #2e413a;
+  --text: #e8eeeb;
+  --text-2: #a9b8b2;
+  --muted: #6f837b;
+  --primary: #2fb383;
+  --primary-600: #27a074;
+  --primary-soft: #133328;
+  --primary-ink: #04140e;
+  --success: #34c48f; --success-soft: #0f2a20;
+  --warning: #f0aa3c; --warning-soft: #2d230f;
+  --danger: #ff6b6b; --danger-soft: #331718;
+  --info: #5ea0f0; --info-soft: #12233a;
+  --purple: #a888f5; --purple-soft: #221a3b;
+  --pink: #f472b6; --pink-soft: #351628;
+  --neutral-soft: #1a2521;
+  --sb-bg: #08130f;
+  --sb-bg-2: #0d1d17;
+  --sb-active: #3d3218;
+  --hero-1: #0f3d30; --hero-2: #071a14;
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, .3);
   --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 20px -8px rgba(0, 0, 0, .5);
   --shadow-lg: 0 24px 60px -12px rgba(0, 0, 0, .7);
@@ -70,7 +85,7 @@ body {
 a { color: var(--primary); text-decoration: none; }
 a:hover { text-decoration: underline; }
 img { max-width: 100%; display: block; }
-h1, h2, h3, h4 { margin: 0; letter-spacing: -.015em; line-height: 1.25; font-weight: 650; }
+h1, h2, h3, h4 { margin: 0; letter-spacing: -.01em; line-height: 1.25; font-weight: 600; font-family: var(--font-head); }
 p { margin: 0; }
 hr { border: 0; border-top: 1px solid var(--border); margin: 16px 0; }
 ::selection { background: var(--primary-soft); color: var(--text); }

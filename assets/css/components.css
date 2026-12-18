@@ -1,10 +1,10 @@
-/* AgencyOS — component library */
+/* Maxagency OS — component library */
 
 /* ---------- buttons ---------- */
 .btn {
   --bh: 38px;
   display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: var(--bh); padding: 0 14px;
-  border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--text);
   font: 550 13.5px/1 var(--font); cursor: pointer; white-space: nowrap; user-select: none; text-decoration: none !important;
   transition: background .15s, border-color .15s, color .15s, transform .08s, box-shadow .15s;
   box-shadow: var(--shadow-sm);
@@ -12,7 +12,7 @@
 .btn:hover { background: var(--surface-2); border-color: var(--border-strong); }
 .btn:active { transform: translateY(1px) scale(.985); }
 .btn:disabled, .btn[aria-disabled="true"] { opacity: .5; cursor: not-allowed; pointer-events: none; }
-.btn-primary { background: var(--primary); border-color: var(--primary); color: var(--primary-ink); box-shadow: 0 1px 2px rgba(91, 78, 245, .25), inset 0 1px 0 rgba(255, 255, 255, .15); }
+.btn-primary { background: var(--primary); border-color: var(--primary); color: var(--primary-ink); box-shadow: 0 1px 2px rgba(15, 107, 79, .25), inset 0 1px 0 rgba(255, 255, 255, .12); }
 .btn-primary:hover { background: var(--primary-600); border-color: var(--primary-600); }
 .btn-success { background: var(--success); border-color: var(--success); color: #fff; }
 .btn-success:hover { filter: brightness(.95); background: var(--success); }
@@ -22,8 +22,8 @@
 .btn-soft:hover { background: var(--primary-soft); filter: brightness(.97); border-color: transparent; }
 .btn-ghost { background: transparent; border-color: transparent; box-shadow: none; color: var(--text-2); }
 .btn-ghost:hover { background: var(--surface-3); border-color: transparent; color: var(--text); }
-.btn-sm { --bh: 32px; padding: 0 11px; font-size: 12.5px; border-radius: 9px; gap: 6px; }
-.btn-xs { --bh: 26px; padding: 0 8px; font-size: 12px; border-radius: 7px; gap: 4px; }
+.btn-sm { --bh: 32px; padding: 0 11px; font-size: 12.5px; border-radius: 6px; gap: 6px; }
+.btn-xs { --bh: 26px; padding: 0 8px; font-size: 12px; border-radius: 5px; gap: 4px; }
 .btn-lg { --bh: 44px; padding: 0 20px; font-size: 14.5px; }
 .btn-icon { width: var(--bh); padding: 0; }
 .btn-block { width: 100%; }
@@ -36,7 +36,7 @@
 .btn-group { display: inline-flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
 /* segmented control */
-.seg { display: inline-flex; background: var(--surface-3); padding: 3px; border-radius: 10px; gap: 2px; border: 1px solid var(--border); }
+.seg { display: inline-flex; background: var(--surface-3); padding: 3px; border-radius: 8px; gap: 2px; border: 1px solid var(--border); }
 .seg button { border: 0; background: transparent; color: var(--text-2); font: 550 12.5px var(--font); padding: 6px 11px; border-radius: 7px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
 .seg button.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
 .seg button svg.lucide { width: 14px; height: 14px; }
@@ -48,7 +48,7 @@
 .help { font-size: 12px; color: var(--muted); }
 .error-text { font-size: 12px; color: var(--danger); }
 .input, .select, .textarea {
-  width: 100%; height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface);
+  width: 100%; height: 40px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface);
   color: var(--text); font: 450 13.5px var(--font); transition: border-color .15s, box-shadow .15s; outline: none;
 }
 .textarea { height: auto; min-height: 88px; padding: 10px 12px; resize: vertical; line-height: 1.5; }
@@ -65,8 +65,8 @@
 .input-icon .input { padding-left: 34px; }
 .input-group { display: flex; align-items: stretch; }
 .input-group .addon { display: flex; align-items: center; padding: 0 11px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-2); font-size: 13px; }
-.input-group .addon:first-child { border-radius: 10px 0 0 10px; border-right: 0; }
-.input-group .addon:last-child { border-radius: 0 10px 10px 0; border-left: 0; }
+.input-group .addon:first-child { border-radius: 6px 0 0 6px; border-right: 0; }
+.input-group .addon:last-child { border-radius: 0 6px 6px 0; border-left: 0; }
 .input-group .input:not(:first-child) { border-top-left-radius: 0; border-bottom-left-radius: 0; }
 .input-group .input:not(:last-child) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
@@ -86,7 +86,7 @@ input[type="file"].input { padding: 7px 10px; height: auto; }
 
 /* choice cards (radio as cards) */
 .choice-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
-.choice { position: relative; border: 1px solid var(--border); border-radius: 12px; padding: 12px; cursor: pointer; display: flex; gap: 10px; align-items: flex-start; transition: border-color .15s, background .15s; background: var(--surface); }
+.choice { position: relative; border: 1px solid var(--border); border-radius: 8px; padding: 12px; cursor: pointer; display: flex; gap: 10px; align-items: flex-start; transition: border-color .15s, background .15s; background: var(--surface); }
 .choice:hover { border-color: var(--border-strong); }
 .choice input { position: absolute; opacity: 0; pointer-events: none; }
 .choice:has(input:checked) { border-color: var(--primary); background: var(--primary-soft); box-shadow: 0 0 0 1px var(--primary) inset; }
@@ -109,15 +109,21 @@ input[type="file"].input { padding: 7px 10px; height: auto; }
 /* stat tile */
 .stat { padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; position: relative; overflow: hidden; }
 .stat .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.stat .lbl { font-size: 12.5px; color: var(--text-2); font-weight: 550; display: flex; align-items: center; gap: 6px; }
-.stat .val { font-size: 24px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stat .lbl { font-size: 13px; color: var(--text-2); font-weight: 550; margin-top: 4px; display: flex; align-items: center; gap: 6px; }
+.stat .val { font-family: var(--font-head); font-size: 26px; font-weight: 600; letter-spacing: -.01em; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .stat .foot { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.stat .ic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; flex-shrink: 0; }
+.stat .ic { width: 36px; height: 36px; border-radius: 6px; color: #fff; background-image: linear-gradient(180deg, rgba(255,255,255,.16), rgba(0,0,0,.06)); box-shadow: inset 0 -2px 0 rgba(0,0,0,.12); display: grid; place-items: center; flex-shrink: 0; }
 .stat .ic svg.lucide { width: 17px; height: 17px; }
+.stat .ic.tone-primary { background-color: var(--primary); } .stat .ic.tone-success { background-color: var(--success); }
+.stat .ic.tone-warning { background-color: var(--warning); } .stat .ic.tone-danger { background-color: var(--danger); }
+.stat .ic.tone-info { background-color: var(--info); } .stat .ic.tone-purple { background-color: var(--purple); }
+.stat .ic.tone-pink { background-color: var(--pink); } .stat .ic.tone-neutral { background-color: #64748b; color: #fff; }
+.stat .top .delta { margin-left: auto; }
 .delta { display: inline-flex; align-items: center; gap: 2px; font-weight: 600; font-size: 12px; padding: 1px 6px; border-radius: 6px; }
 .delta.up { color: var(--success); background: var(--success-soft); }
 .delta.down { color: var(--danger); background: var(--danger-soft); }
-a.stat-link { color: inherit; text-decoration: none !important; display: block; }
+a.stat-link { color: inherit; text-decoration: none !important; display: block; height: 100%; }
+.stats .stat { height: 100%; }
 
 /* tones (icon chips, soft backgrounds) */
 .tone-primary { background: var(--primary-soft); color: var(--primary); }

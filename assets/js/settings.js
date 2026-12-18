@@ -1,4 +1,4 @@
-/* AgencyOS — Settings (all roles): profile, appearance, workspace, notifications, demo data. */
+/* Maxagency OS — Settings (all roles): profile, appearance, workspace, notifications, demo data. */
 (function (AOS) {
   'use strict';
   const U = AOS.U, S = AOS.Store, UI = AOS.UI, Auth = AOS.Auth, esc = U.esc, R = AOS.Router;
@@ -99,7 +99,7 @@
   }
 
   function platformTab(el) {
-    const st = S.db.settings.platform = Object.assign({ name: 'AgencyOS', gst: 18, trialDays: 14, supportEmail: 'support@agencyos.in' }, S.db.settings.platform || {});
+    const st = S.db.settings.platform = Object.assign({ name: 'Maxagency OS', gst: 18, trialDays: 14, supportEmail: 'support@maxagencyos.in' }, S.db.settings.platform || {});
     el.innerHTML = `<div class="card" style="max-width:760px"><div class="card-h"><h3>${UI.icon('globe')}Platform settings</h3></div><div class="card-b">
       <form id="plf" class="form-grid">
         ${UI.field('Platform name', `<input class="input" name="name" required value="${esc(st.name)}">`, { required: true })}

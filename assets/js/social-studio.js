@@ -1,4 +1,4 @@
-/* AgencyOS — Social Studio (Buffer-style publishing workspace).
+/* Maxagency OS — Social Studio (Buffer-style publishing workspace).
  * Compose → approve (manager, optional client) → schedule → simulated publishing worker → per-platform analytics.
  * All platform connections are SIMULATED; analytics are deterministic demo values (only metrics each platform provides).
  */
@@ -412,7 +412,7 @@
 
   /* ------------------------------------------------------------------ client social page */
   function renderClientSocial(el) {
-    document.title = 'Social Performance · AgencyOS';
+    document.title = 'Social Performance · Maxagency OS';
     const posts = Scope.posts();
     const rows = publishedRows(posts);
     const sum = (k) => U.sum(rows, (r) => r.t.metrics[k] || 0);

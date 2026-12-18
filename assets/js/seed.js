@@ -1,4 +1,4 @@
-/* AgencyOS — demo seed data. Dates are relative to "today" so the demo always looks fresh.
+/* Maxagency OS — demo seed data. Dates are relative to "today" so the demo always looks fresh.
  * Built once on first load (or Reset Demo Data) then persisted to LocalStorage.
  */
 (function (AOS) {
@@ -69,7 +69,7 @@
 
     /* ================= USERS (logins) ================= */
     db.users = [
-      { id: 'US-1', name: 'Vikram Mehta', email: 'super@demo.com', password: '123456', role: 'super', title: 'Platform Owner, AgencyOS', status: 'Active', demo: true, lastLogin: r(-0.2) },
+      { id: 'US-1', name: 'Vikram Mehta', email: 'super@demo.com', password: '123456', role: 'super', title: 'Platform Owner, Maxagency OS', status: 'Active', demo: true, lastLogin: r(-0.2) },
       { id: 'US-2', name: 'Ananya Rao', email: 'admin@demo.com', password: '123456', role: 'admin', employeeId: 'EM-11', agencyId: 'AG-101', title: 'Agency Director', status: 'Active', demo: true, lastLogin: r(-0.1) },
       { id: 'US-3', name: 'Karan Malhotra', email: 'manager@demo.com', password: '123456', role: 'manager', employeeId: 'EM-12', agencyId: 'AG-101', title: 'Project Manager', status: 'Active', demo: true, lastLogin: r(-0.3) },
       { id: 'US-4', name: 'Arjun Nair', email: 'employee@demo.com', password: '123456', role: 'employee', employeeId: 'EM-14', agencyId: 'AG-101', title: 'Social Media Executive', status: 'Active', demo: true, lastLogin: r(-0.05) },

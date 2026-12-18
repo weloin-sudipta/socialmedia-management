@@ -1,4 +1,4 @@
-/* AgencyOS — Employees, performance, teams and daily work logs. */
+/* Maxagency OS — Employees, performance, teams and daily work logs. */
 (function (AOS) {
   'use strict';
   const U = AOS.U, S = AOS.Store, C = AOS.C, Calc = AOS.Calc, UI = AOS.UI, Auth = AOS.Auth, Scope = AOS.Scope, esc = U.esc;

@@ -1,4 +1,4 @@
-/* AgencyOS — simulated authentication, role permissions and data scoping.
+/* Maxagency OS — simulated authentication, role permissions and data scoping.
  * NOTE: demo-only. Passwords live in LocalStorage in plain text; never do this in production.
  */
 (function (AOS) {
@@ -196,7 +196,7 @@
     const UI = AOS.UI;
     root.innerHTML = `<div class="login">
       <aside class="login-art">
-        <div class="row" style="gap:10px"><span class="sb-logo">${UI.icon('orbit')}</span><span style="font-weight:750;font-size:18px">AgencyOS</span></div>
+        <div class="row" style="gap:10px"><span class="sb-logo">${UI.icon('orbit')}</span><span style="font-weight:750;font-size:18px">Maxagency OS</span></div>
         <div style="position:relative;z-index:1">
           <h2>Run your entire marketing agency from one calm workspace.</h2>
           <p>Clients, projects, social publishing, leads, subscriptions and team performance — with a dedicated portal for every client.</p>
@@ -211,7 +211,7 @@
       <main class="login-form">
         <div class="login-card anim-in">
           <div class="row between" style="margin-bottom:22px">
-            <div class="row" style="gap:10px"><span class="sb-logo">${UI.icon('orbit')}</span><b style="font-size:17px">AgencyOS</b></div>
+            <div class="row" style="gap:10px"><span class="sb-logo">${UI.icon('orbit')}</span><b style="font-size:17px">Maxagency OS</b></div>
             <button class="icon-btn" data-theme-toggle aria-label="Toggle dark mode">${UI.icon('moon')}</button>
           </div>
           <h1 style="font-size:24px;letter-spacing:-.03em">Welcome back</h1>

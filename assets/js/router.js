@@ -1,4 +1,4 @@
-/* AgencyOS — History-API router with clean URLs (/home, /clients/CL-1001).
+/* Maxagency OS — History-API router with clean URLs (/home, /clients/CL-1001).
  * No hash, no "index.html" in the address bar. Works on GitHub Pages via 404.html redirect.
  *
  * Register pages:  AOS.Router.register('clients/:id', { roles:['admin'], title:'Client', render(el, params, query) {...} })
@@ -93,17 +93,17 @@
       AOS.App.setActiveNav(path);
       if (!m) {
         host.innerHTML = `<div class="page">${UI.empty({ icon: 'map-pin-off', title: 'Page not found', text: `There's no page at <b>/${AOS.U.esc(path)}</b>.`, action: '<a class="btn btn-primary" href="home">Go to dashboard</a>' })}</div>`;
-        document.title = 'Not found · AgencyOS';
+        document.title = 'Not found · Maxagency OS';
         return;
       }
       const r = m.route;
       if (r.roles && !r.roles.includes(Auth.role)) {
         host.innerHTML = `<div class="page">${UI.empty({ icon: 'lock', title: 'Not available for your role', text: `The <b>${AOS.U.esc(r.title || path)}</b> page isn't part of the ${Auth.ROLE_META[Auth.role].label} workspace.`, action: '<a class="btn btn-primary" href="home">Back to my dashboard</a>' })}</div>`;
-        document.title = 'Restricted · AgencyOS';
+        document.title = 'Restricted · Maxagency OS';
         return;
       }
       const title = typeof r.title === 'function' ? r.title(m.params) : r.title;
-      document.title = (title ? title + ' · ' : '') + 'AgencyOS';
+      document.title = (title ? title + ' · ' : '') + 'Maxagency OS';
       const draw = () => {
         host.innerHTML = '';
         const el = document.createElement('div');

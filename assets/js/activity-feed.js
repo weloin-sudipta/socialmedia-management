@@ -1,4 +1,4 @@
-/* AgencyOS — Activity Hub: company feed, employee feed, client feed. */
+/* Maxagency OS — Activity Hub: company feed, employee feed, client feed. */
 (function (AOS) {
   'use strict';
   const U = AOS.U, esc = U.esc;
@@ -132,7 +132,7 @@
         return;
       }
       el.innerHTML = UI.pageHeader({
-        title: 'Activity Hub', desc: 'A live feed of everything happening across the agency — generated automatically from real actions in AgencyOS.',
+        title: 'Activity Hub', desc: 'A live feed of everything happening across the agency — generated automatically from real actions in Maxagency OS.',
         actions: Auth.can('announce') ? `<button class="btn btn-primary" data-ann>${UI.icon('megaphone')}Post announcement</button>` : '',
       }) + `<div class="grid grid-12"><div class="card col-8"><div class="card-b" id="tabs"></div></div><div class="col-4 stack" id="side"></div></div>`;
       const side = () => { el.querySelector('#side').innerHTML = weekSummary(Feed.list('company')) + `<div class="card"><div class="card-h"><h3>${UI.icon('info')}Who sees what</h3></div><div class="card-b text-2" style="font-size:13px;line-height:1.6">

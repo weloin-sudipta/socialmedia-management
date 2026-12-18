@@ -1,4 +1,4 @@
-/* AgencyOS — LocalStorage-backed data store.
+/* Maxagency OS — LocalStorage-backed data store.
  * Single JSON document: { meta, settings, <collection>: [] ... }
  * Collections are arrays of plain objects with an `id`.
  */

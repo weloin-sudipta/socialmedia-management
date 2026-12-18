@@ -1,4 +1,4 @@
-/* AgencyOS — UI component kit (HTML-string builders + imperative widgets).
+/* Maxagency OS — UI component kit (HTML-string builders + imperative widgets).
  * Conventions:
  *  - Builders return HTML strings. Always escape user data with U.esc().
  *  - Icons: UI.icon('name') → <i data-lucide>. A MutationObserver converts them automatically.
@@ -19,7 +19,7 @@
   };
   const toneOf = (s) => { for (const [t, list] of Object.entries(TONES)) if (list.includes(s)) return t; return 'neutral'; };
 
-  const AVATAR_COLORS = ['#5b4ef5', '#0ea5a3', '#e8489a', '#f59e0b', '#2e7cf6', '#12a370', '#8b5cf6', '#ef4444', '#0891b2', '#d946ef'];
+  const AVATAR_COLORS = ['#0f6b4f', '#0ea5a3', '#e8489a', '#f59e0b', '#2e7cf6', '#12a370', '#8b5cf6', '#ef4444', '#0891b2', '#d946ef'];
 
   /* simple platform glyphs (brand icons aren't reliable in icon sets) */
   const PF_SVG = {
@@ -83,10 +83,19 @@
       return `<div class="page-h"><div style="min-width:0">${cr}<h1>${icon ? UI.icon(icon) : ''}${esc(title)}</h1>${desc ? `<p class="desc">${desc}</p>` : ''}</div>${actions ? `<div class="btn-group">${actions}</div>` : ''}</div>`;
     },
 
+    /** Dashboard welcome banner (dark green hero). stats: [{ label, value, dot? }] */
+    welcome({ title, desc = '', actions = '', stats = [], tag = 'Live workspace', date = '' }) {
+      return `<section class="welcome anim-in"><div class="welcome-top"><div style="min-width:0">
+          <div class="welcome-tags"><span class="wtag">${UI.icon('sparkles', 'ico-xs')}${esc(tag)}</span><span class="wtag live">Live</span></div>
+          <h1>${title}</h1>${desc ? `<p>${desc}</p>` : ''}</div>
+          <div class="welcome-side">${actions ? `<div class="btn-group">${actions}</div>` : ''}${date ? `<div class="welcome-date">${esc(date)}</div>` : ''}</div></div>
+        ${stats.length ? `<div class="welcome-stats">${stats.map((x) => `<div><span>${esc(x.label)}</span><b>${x.dot ? '<i class="dot"></i>' : ''}${x.value}</b></div>`).join('')}</div>` : ''}</section>`;
+    },
+
     /** Stat tile. tone: primary|success|warning|danger|info|purple|pink|neutral */
     stat({ label, value, icon = 'activity', tone = 'primary', foot = '', delta = null, href = null, tip = null }) {
       const d = delta === null || delta === undefined ? '' : `<span class="delta ${delta >= 0 ? 'up' : 'down'}">${UI.icon(delta >= 0 ? 'arrow-up-right' : 'arrow-down-right', 'ico-xs')}${Math.abs(delta)}%</span>`;
-      const inner = `<div class="card stat ${href ? 'hover' : ''}"><div class="top"><span class="lbl">${esc(label)}${tip ? UI.tip(tip) : ''}</span><span class="ic tone-${tone}">${UI.icon(icon)}</span></div><div class="val">${value}</div>${foot || d ? `<div class="foot">${d}${foot}</div>` : ''}</div>`;
+      const inner = `<div class="card stat ${href ? 'hover' : ''}"><div class="top"><span class="ic tone-${tone}">${UI.icon(icon)}</span>${d}</div><div><span class="lbl">${esc(label)}${tip ? UI.tip(tip) : ''}</span><div class="val">${value}</div></div>${foot ? `<div class="foot">${foot}</div>` : ''}</div>`;
       return href ? `<a class="stat-link" href="${esc(href)}">${inner}</a>` : inner;
     },
 
@@ -486,7 +495,7 @@
 
     /* ================= charts ================= */
     css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); },
-    palette() { return ['#5b4ef5', '#12a370', '#f59e0b', '#e8489a', '#2e7cf6', '#8b5cf6', '#0ea5a3', '#ef4444'].map((c, i) => i === 0 ? UI.css('--primary') || c : c); },
+    palette() { return ['#0f6b4f', '#d9a43b', '#2563a8', '#c2562e', '#0891b2', '#7c4dcc', '#d23d84', '#64748b'].map((c, i) => i === 0 ? UI.css('--primary') || c : c); },
     /** Create a Chart.js chart with theme-aware defaults. Destroyed automatically on navigation. */
     chart(canvas, config) {
       if (!window.Chart) return null;

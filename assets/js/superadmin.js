@@ -1,4 +1,4 @@
-/* AgencyOS — Super Admin (platform owner) module.
+/* Maxagency OS — Super Admin (platform owner) module.
  * Only platform-level data: agencies, plans, subscription requests, platform payments, user accounts.
  * Never reads an agency's clients, messages or projects.
  */
@@ -54,7 +54,7 @@
       ag = ag || { status: 'Trial', planId: 'PL-12', billingCycle: 'Monthly' };
       const admins = S.where('users', (u) => u.role === 'admin');
       UI.modal({
-        title: isNew ? 'Create agency' : 'Edit agency', desc: 'Agencies are tenants of AgencyOS. Their client data stays private to them.', size: 'lg',
+        title: isNew ? 'Create agency' : 'Edit agency', desc: 'Agencies are tenants of Maxagency OS. Their client data stays private to them.', size: 'lg',
         body: `<form class="form-grid" id="agf">
           ${UI.field('Agency name', `<input class="input" name="name" required value="${esc(ag.name || '')}" placeholder="e.g. Mumbai Pixel Co.">`, { required: true })}
           ${UI.field('Owner name', `<input class="input" name="ownerName" required value="${esc(ag.ownerName || '')}">`, { required: true })}
@@ -227,7 +227,7 @@
     title: 'Agencies', roles: ROLES,
     render(el) {
       const list = S.all('agencies');
-      el.innerHTML = UI.pageHeader({ title: 'Agencies', desc: 'Every marketing agency subscribed to AgencyOS. Create agencies, assign admins and control access.', actions: `<button class="btn btn-primary" data-new>${UI.icon('plus')}Create agency</button>` })
+      el.innerHTML = UI.pageHeader({ title: 'Agencies', desc: 'Every marketing agency subscribed to Maxagency OS. Create agencies, assign admins and control access.', actions: `<button class="btn btn-primary" data-new>${UI.icon('plus')}Create agency</button>` })
         + `<div class="stats stagger" style="margin-bottom:16px">
           ${UI.stat({ label: 'Total agencies', value: list.length, icon: 'building-2' })}
           ${UI.stat({ label: 'Active', value: list.filter((a) => a.status === 'Active').length, icon: 'circle-check', tone: 'success' })}
@@ -401,7 +401,7 @@
     render(el) {
       const list = S.all('users');
       const meta = AOS.Auth.ROLE_META;
-      el.innerHTML = UI.pageHeader({ title: 'Platform Users', desc: 'All login accounts on AgencyOS. You can enable or disable access — you cannot open an agency\'s workspace data.' })
+      el.innerHTML = UI.pageHeader({ title: 'Platform Users', desc: 'All login accounts on Maxagency OS. You can enable or disable access — you cannot open an agency\'s workspace data.' })
         + `<div class="stats stagger" style="margin-bottom:16px">${Object.keys(meta).map((r) => UI.stat({ label: meta[r].label + 's', value: list.filter((u) => u.role === r).length, icon: meta[r].icon, tone: meta[r].tone })).join('')}</div>
         <div class="card card-flush" id="tbl"></div><div style="margin-top:16px">${privacyNote()}</div>`;
       UI.table(el.querySelector('#tbl'), {

@@ -1,4 +1,4 @@
-/* AgencyOS — domain constants, lookups and business calculations.
+/* Maxagency OS — domain constants, lookups and business calculations.
  * Pure-ish functions over Store data. No DOM here.
  */
 (function (AOS) {
@@ -57,7 +57,7 @@
 
     /** Resolve any actor id (employee id, user id, or 'client:CL-x') to {name, title, photo}. */
     person(id) {
-      if (!id) return { name: 'System', title: 'AgencyOS', photo: null };
+      if (!id) return { name: 'System', title: 'Maxagency OS', photo: null };
       if (String(id).startsWith('client:')) {
         const c = S().get('clients', id.slice(7));
         return c ? { name: c.contact.name, title: c.name, photo: c.logo || null, isClient: true } : { name: 'Client', title: '' };
@@ -66,7 +66,7 @@
       if (e) return { name: e.name, title: e.designation, photo: e.photo || null };
       const u = S().get('users', id);
       if (u) return { name: u.name, title: u.title || U.titleCase(u.role), photo: u.photo || null };
-      return { name: 'System', title: 'AgencyOS', photo: null };
+      return { name: 'System', title: 'Maxagency OS', photo: null };
     },
 
     /* ---------- projects ---------- */
