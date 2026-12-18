@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>AgencyOS</title>
+  <script>
+    /* GitHub Pages SPA fallback: a deep link like /repo/clients/CL-1001 hits this page.
+       Remember the requested path, bounce to the app root, and the app restores the URL
+       with history.replaceState — so visitors only ever see clean paths like /home. */
+    (function () {
+      var path = location.pathname + location.search;
+      sessionStorage.setItem('aos.redirect', path);
+      function go(base) { location.replace(base); }
+      var saved = null; try { saved = localStorage.getItem('aos.base'); } catch (e) {}
+      if (saved && location.pathname.indexOf(saved) === 0) return go(saved);
+      // First visit: project pages live under /<repo>/, user/custom-domain pages under /.
+      var seg = location.pathname.split('/').filter(Boolean)[0];
+      if (!seg) return go('/');
+      fetch('/' + seg + '/index.html', { method: 'HEAD' })
+        .then(function (r) { go(r.ok ? '/' + seg + '/' : '/'); })
+        .catch(function () { go('/'); });
+    })();
+  </script>
+</head>
+<body></body>
+</html>

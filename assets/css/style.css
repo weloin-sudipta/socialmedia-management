@@ -1,0 +1,102 @@
+/* AgencyOS — design tokens + base */
+:root {
+  --font: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --bg: #f4f5f9;
+  --surface: #ffffff;
+  --surface-2: #f8f9fb;
+  --surface-3: #f1f3f7;
+  --border: #e7e9f0;
+  --border-strong: #d6d9e3;
+  --text: #0f1222;
+  --text-2: #475069;
+  --muted: #8a90a6;
+  --primary: #5b4ef5;
+  --primary-600: #4a3de0;
+  --primary-soft: #eeecff;
+  --primary-ink: #ffffff;
+  --success: #12a370; --success-soft: #e4f7ef;
+  --warning: #e48a0b; --warning-soft: #fff3df;
+  --danger: #e5484d; --danger-soft: #fdecec;
+  --info: #2e7cf6; --info-soft: #e7f0ff;
+  --purple: #8b5cf6; --purple-soft: #f1ebff;
+  --pink: #e8489a; --pink-soft: #fde9f3;
+  --neutral-soft: #eef0f4;
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, .04);
+  --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 4px 16px -6px rgba(16, 24, 40, .08);
+  --shadow-lg: 0 24px 48px -12px rgba(16, 24, 40, .22);
+  --radius: 14px;
+  --radius-sm: 10px;
+  --radius-lg: 18px;
+  --sidebar-w: 252px;
+  --sidebar-w-collapsed: 74px;
+  --topbar-h: 62px;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #0a0c13;
+  --surface: #11141e;
+  --surface-2: #151925;
+  --surface-3: #1b2030;
+  --border: #222839;
+  --border-strong: #2e3549;
+  --text: #e9ebf3;
+  --text-2: #aab0c5;
+  --muted: #6f7690;
+  --primary: #7c71ff;
+  --primary-600: #6b5ff5;
+  --primary-soft: #221f45;
+  --success: #2fc48d; --success-soft: #0f2a21;
+  --warning: #f3a53a; --warning-soft: #2e220f;
+  --danger: #ff6b6f; --danger-soft: #331618;
+  --info: #5b9dff; --info-soft: #132340;
+  --purple: #a58bff; --purple-soft: #231b40;
+  --pink: #ff6fb5; --pink-soft: #361528;
+  --neutral-soft: #1c2131;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .3);
+  --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 20px -8px rgba(0, 0, 0, .5);
+  --shadow-lg: 0 24px 60px -12px rgba(0, 0, 0, .7);
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; font-family: var(--font); font-size: 14px; line-height: 1.5; color: var(--text); background: var(--bg);
+  -webkit-font-smoothing: antialiased; font-feature-settings: 'cv11', 'ss01';
+  transition: background-color .25s var(--ease), color .25s var(--ease);
+}
+a { color: var(--primary); text-decoration: none; }
+a:hover { text-decoration: underline; }
+img { max-width: 100%; display: block; }
+h1, h2, h3, h4 { margin: 0; letter-spacing: -.015em; line-height: 1.25; font-weight: 650; }
+p { margin: 0; }
+hr { border: 0; border-top: 1px solid var(--border); margin: 16px 0; }
+::selection { background: var(--primary-soft); color: var(--text); }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 6px; }
+
+.muted { color: var(--muted); }
+.text-2 { color: var(--text-2); }
+.text-success { color: var(--success); } .text-danger { color: var(--danger); } .text-warning { color: var(--warning); } .text-primary { color: var(--primary); }
+.fw-6 { font-weight: 600; } .fw-7 { font-weight: 700; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .92em; }
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nowrap { white-space: nowrap; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0; }
+.hidden { display: none !important; }
+
+* { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 8px; }
+
+/* lucide svg sizing */
+svg.lucide { width: 18px; height: 18px; stroke-width: 1.9; flex-shrink: 0; }
+.ico-sm svg.lucide, svg.lucide.ico-sm { width: 15px; height: 15px; }
+.ico-xs svg.lucide, svg.lucide.ico-xs { width: 13px; height: 13px; }
+.ico-lg svg.lucide, svg.lucide.ico-lg { width: 22px; height: 22px; }
+i[data-lucide] { display: inline-block; width: 18px; height: 18px; flex-shrink: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}
