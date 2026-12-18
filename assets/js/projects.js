@@ -57,6 +57,11 @@
         ${UI.field('Priority', `<select class="select" name="priority">${UI.options(C.PRIORITY, p.priority || 'Medium')}</select>`)}
         ${UI.field('Status', `<select class="select" name="status">${UI.options(C.PROJECT_STATUS, p.status || 'Planning')}</select>`)}
         ${UI.field('Budget (optional)', `<div class="input-group"><span class="addon">₹</span><input class="input" type="number" min="0" step="500" name="budget" value="${p.budget || ''}" placeholder="0"></div>`, { help: 'Internal only — never shown to the client.' })}
+        <div class="span-2 form-grid" data-sw ${Calc.isSoftware(p) ? '' : 'hidden'}>
+          ${UI.field('Delivery type', `<select class="select" name="delivery">${UI.options(C.DELIVERY, p.delivery || 'web')}</select>`, { tip: 'Web-based projects get a live link. Applications get downloadable builds with version history.', span: true })}
+          ${UI.field('Live URL', `<input class="input" type="url" name="liveUrl" value="${esc(p.liveUrl || '')}" placeholder="https://…">`, { help: 'Web-based only. Shown to the client as “Open live site”.' })}
+          ${UI.field('Staging / test URL', `<input class="input" type="url" name="stagingUrl" value="${esc(p.stagingUrl || '')}" placeholder="https://staging…">`)}
+        </div>
       </form>`,
       footer: `<button class="btn" data-close>Cancel</button><button class="btn btn-primary" data-save>${UI.icon('check')}${project ? 'Save changes' : 'Create project'}</button>`,
       onOpen(root, close) {
@@ -64,6 +69,7 @@
         const clientPk = UI.picker(root.querySelector('[data-pk=client]'), { name: 'clientId', options: UI.clientOptions(), value: p.clientId || clientId, placeholder: 'Search clients…' });
         const mgrPk = UI.picker(root.querySelector('[data-pk=manager]'), { name: 'managerId', options: managerOptions(), value: p.managerId || (Auth.is('manager') ? Auth.empId : ''), placeholder: 'Choose manager…' });
         const teamPk = UI.picker(root.querySelector('[data-pk=team]'), { name: 'team', multiple: true, options: UI.empOptions(), value: p.team || [], placeholder: 'Add team members…' });
+        f.category.addEventListener('change', () => { root.querySelector('[data-sw]').hidden = !Calc.isSoftware({ category: f.category.value }); });
         root.querySelector('[data-save]').onclick = () => {
           if (!UI.validate(f)) return;
           const v = UI.formValues(f);
@@ -72,6 +78,7 @@
             name: v.name, clientId: clientPk.get(), category: v.category, description: v.description, managerId: mgrPk.get(), team: teamPk.get(),
             startDate: U.combine(v.startDate, '09:00'), deadline: U.combine(v.deadline, '18:00'), priority: v.priority, status: v.status, budget: v.budget || 0,
           };
+          if (Calc.isSoftware(data)) Object.assign(data, { delivery: v.delivery, liveUrl: v.liveUrl, stagingUrl: v.stagingUrl });
           let rec;
           if (project) {
             const added = data.team.filter((x) => !project.team.includes(x));
@@ -265,7 +272,7 @@
           <dt>Start date</dt><dd>${U.date(p.startDate)}</dd><dt>Deadline</dt><dd>${dueText(p.deadline, isClosed(p))}</dd>
           <dt>Priority</dt><dd>${UI.badge(p.priority)}</dd>${budget}</dl></div>
         ${client ? '' : `<div class="card"><div class="card-h"><h3>Task status breakdown</h3><span class="sub">${tasks.length} tasks</span></div><div class="card-b">${tasks.length ? '<div class="chart-box sm"><canvas data-chart></canvas></div>' : UI.empty({ icon: 'list-checks', title: 'No tasks yet', text: 'Add tasks to start tracking progress.' })}</div></div>`}
-        ${client ? `<div class="card"><div class="card-h"><h3>${UI.icon('bug')}Issues you can see</h3><button class="btn btn-sm" data-report>${UI.icon('plus')}Report an issue</button></div><div class="card-b" data-bugs></div></div>
+        ${client ? `<div class="card"><div class="card-h"><h3>${UI.icon('ticket')}Your tickets</h3><button class="btn btn-sm" data-report>${UI.icon('plus')}New ticket</button></div><div class="card-b" data-bugs></div></div>
           <div class="card"><div class="card-h"><h3>${UI.icon('folder-open')}Shared files</h3></div><div class="card-b" data-files></div></div>` : ''}
       </div>
       <div class="col-4 stack">
@@ -280,11 +287,11 @@
       UI.chart(cv, { type: 'doughnut', data: { labels, datasets: [{ data: labels.map((l) => by[l]) }] } });
     }
     if (client) {
-      bugsTab(panel.querySelector('[data-bugs]'), p, true);
+      renderTickets(panel.querySelector('[data-bugs]'), { projectId: p.id, compact: true });
       const fl = panel.querySelector('[data-files]');
       if (AOS.Comm && AOS.Comm.renderFiles) AOS.Comm.renderFiles(fl, { projectId: p.id, clientId: p.clientId });
       else fl.innerHTML = filesFallback(p);
-      panel.querySelector('[data-report]').onclick = () => openBug(p, null, () => overviewTab(panel, p));
+      panel.querySelector('[data-report]').onclick = () => openTicket({ p, done: () => overviewTab(panel, p) });
     }
   }
 
@@ -392,60 +399,205 @@
     });
   }
 
-  /* bugs */
-  function openBug(p, bug, done) {
+  /* ---------------- tickets: bugs + feature requests ----------------
+   * One `bugs` collection; kind 'Feature' marks a feature request, anything else is a bug. */
+  const isFeat = (t) => Calc.isFeature(t);
+  const ticketDone = (t) => ['Fixed', 'Closed', 'Released', 'Declined'].includes(t.status);
+  const ticketLink = (t) => 'projects/' + t.projectId + '?tab=tickets';
+
+  function openTicket({ p = null, ticket = null, kind = 'Bug', done } = {}) {
     const client = Auth.is('client');
+    const projects = p ? [p] : Scope.projects().filter((x) => !isClosed(x));
+    if (!projects.length) { UI.toast('There are no open projects to raise a ticket on.', 'warning'); return; }
+    const t = ticket || {};
+    let k = ticket ? (isFeat(ticket) ? 'Feature' : 'Bug') : kind;
+    const body = (v) => {
+      const proj = p || S.get('projects', v.projectId) || projects[0];
+      const feat = k === 'Feature';
+      return `${ticket ? '' : `<div class="span-2"><div class="seg" role="radiogroup" aria-label="Ticket type">
+          <button type="button" role="radio" data-kind="Bug" class="${feat ? '' : 'active'}" aria-checked="${!feat}">${UI.icon('bug')}Report a bug</button>
+          <button type="button" role="radio" data-kind="Feature" class="${feat ? 'active' : ''}" aria-checked="${feat}">${UI.icon('lightbulb')}Request a feature</button></div></div>`}
+        ${p ? '' : UI.field('Project', `<select class="select" name="projectId" required>${UI.options(projects.map((x) => ({ value: x.id, label: x.name })), proj.id)}</select>`, { required: true, span: true })}
+        ${UI.field('Title', `<input class="input" name="title" required maxlength="120" value="${esc(v.title || '')}" placeholder="${feat ? 'What would you like added?' : 'Short summary of the problem'}">`, { required: true, span: true })}
+        ${UI.field(feat ? 'What do you need and why?' : 'Description', `<textarea class="textarea" name="description" placeholder="${feat ? 'Who uses it, what it should do, and why it matters…' : 'Steps to reproduce, device, screenshots…'}">${esc(v.description || '')}</textarea>`, { span: true })}
+        ${feat ? UI.field('Priority', `<select class="select" name="priority">${UI.options(C.FEATURE_PRIORITY, v.priority || 'Important')}</select>`)
+          : UI.field('Severity', `<select class="select" name="severity">${UI.options(C.BUG_SEVERITY, v.severity || 'Medium')}</select>`)}
+        ${client ? '' : UI.field('Assignee', `<select class="select" name="assigneeId">${UI.options(UI.empOptions(Calc.staff().filter((e) => proj.team.includes(e.id) || e.id === proj.managerId)), v.assigneeId || '', 'Unassigned')}</select>`)}
+        ${!client && feat ? UI.field('Target version', `<input class="input" name="targetVersion" value="${esc(v.targetVersion || '')}" placeholder="e.g. v1.3.0">`) : ''}
+        ${!client && feat ? UI.field('Reply to client', `<textarea class="textarea" name="reply" rows="2" placeholder="Decision, timeline or quote — visible to the client">${esc(v.reply || '')}</textarea>`, { span: true }) : ''}
+        ${client ? '' : `<div class="span-2"><label class="switch"><input type="checkbox" name="clientVisible" ${v.clientVisible !== false ? 'checked' : ''}>Visible to client ${UI.tip('Internal tickets never appear in the client portal.')}</label></div>`}`;
+    };
     UI.modal({
-      title: bug ? 'Edit bug' : client ? 'Report an issue' : 'Log a bug', size: 'md',
-      desc: client ? 'Tell us what went wrong — the project team will be notified.' : '',
-      body: `<form class="form-grid" id="bgf">
-        ${UI.field('Title', `<input class="input" name="title" required value="${esc(bug ? bug.title : '')}" placeholder="Short summary of the problem">`, { required: true, span: true })}
-        ${UI.field('Description', `<textarea class="textarea" name="description" placeholder="Steps to reproduce, device, screenshots…">${esc(bug ? bug.description : '')}</textarea>`, { span: true })}
-        ${UI.field('Severity', `<select class="select" name="severity">${UI.options(C.BUG_SEVERITY, bug ? bug.severity : 'Medium')}</select>`)}
-        ${client ? '' : UI.field('Assignee', `<select class="select" name="assigneeId">${UI.options(UI.empOptions(Calc.staff().filter((e) => p.team.includes(e.id) || e.id === p.managerId)), bug ? bug.assigneeId : '', 'Unassigned')}</select>`)}
-        ${client ? '' : `<div class="span-2"><label class="switch"><input type="checkbox" name="clientVisible" ${!bug || bug.clientVisible ? 'checked' : ''}>Visible to client ${UI.tip('Internal bugs never appear in the client portal.')}</label></div>`}
-      </form>`,
-      footer: `<button class="btn" data-close>Cancel</button><button class="btn btn-primary" data-ok>${bug ? 'Save' : client ? 'Submit issue' : 'Log bug'}</button>`,
+      title: ticket ? `Edit ${isFeat(ticket) ? 'feature request' : 'bug'}` : 'New ticket', size: 'md',
+      desc: client && !ticket ? 'Report something that is broken, or ask for something new. The project team is notified right away.' : '',
+      body: `<form class="form-grid" id="tkf">${body(t)}</form>`,
+      footer: `<button class="btn" data-close>Cancel</button><button class="btn btn-primary" data-ok>${ticket ? 'Save' : 'Submit ticket'}</button>`,
       onOpen(root, close) {
+        const f = root.querySelector('#tkf');
+        U.on(f, 'click', '[data-kind]', (e, el) => { const keep = UI.formValues(f); k = el.dataset.kind; f.innerHTML = body(Object.assign({}, t, keep)); });
         root.querySelector('[data-ok]').onclick = () => {
-          const f = root.querySelector('#bgf');
           if (!UI.validate(f)) return;
           const v = UI.formValues(f);
-          if (bug) S.update('bugs', bug.id, v);
-          else {
-            const b = S.insert('bugs', Object.assign({ projectId: p.id, status: 'Open', reportedBy: Auth.actorId(), assigneeId: v.assigneeId || null, clientVisible: client ? true : v.clientVisible }, v), { noSave: true });
-            S.log({ type: 'bug', text: `reported bug "${b.title}"`, projectId: p.id, clientId: p.clientId, link: 'projects/' + p.id + '?tab=bugs', clientVisible: false }, { noSave: true });
-            S.notify([S.userIdForEmployee(p.managerId), b.assigneeId && S.userIdForEmployee(b.assigneeId)], `New ${b.severity.toLowerCase()} bug on ${p.name}: ${b.title}`, 'projects/' + p.id + '?tab=bugs', 'bug');
-          }
-          UI.toast(bug ? 'Bug updated.' : client ? 'Thanks — your issue was sent to the team.' : 'Bug logged.'); close(); done();
+          const proj = p || S.get('projects', v.projectId);
+          delete v.projectId;
+          if (ticket) { S.update('bugs', ticket.id, v); UI.toast('Ticket updated.'); close(); if (done) done(); return; }
+          const feat = k === 'Feature';
+          const rec = S.insert('bugs', Object.assign({ kind: feat ? 'Feature' : 'Bug', projectId: proj.id, status: feat ? 'Requested' : 'Open', reportedBy: Auth.actorId(), assigneeId: v.assigneeId || null }, v, { clientVisible: client ? true : v.clientVisible }), { noSave: true });
+          const what = feat ? 'feature request' : `${rec.severity.toLowerCase()} bug`;
+          S.log({ type: 'bug', text: `raised ${feat ? 'feature request' : 'bug'} "${rec.title}"`, projectId: proj.id, clientId: proj.clientId, link: ticketLink(rec), clientVisible: false }, { noSave: true });
+          S.notify([S.userIdForEmployee(proj.managerId), rec.assigneeId && S.userIdForEmployee(rec.assigneeId)], `New ${what} on ${proj.name}: ${rec.title}`, ticketLink(rec), feat ? 'lightbulb' : 'bug');
+          UI.toast(client ? 'Thanks — your ticket was sent to the team.' : 'Ticket created.'); close(); if (done) done();
         };
       },
     });
   }
-  function bugsTab(panel, p, compact, rerender) {
-    rerender = rerender || (() => bugsTab(panel, p, compact));
-    const bugs = Scope.bugs().filter((b) => b.projectId === p.id).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+  /** Ask for the reason before declining a feature request (the client sees it). */
+  function declineReason(t, cb) {
+    let reason = null;
+    UI.modal({
+      title: 'Decline feature request', size: 'sm',
+      body: `<form id="dcf">${UI.field('Reason (shown to the client)', `<textarea class="textarea" name="reply" required placeholder="e.g. Outside the agreed scope — we can quote it as a change order.">${esc(t.reply || '')}</textarea>`)}</form>`,
+      footer: `<button class="btn" data-close>Cancel</button><button class="btn btn-danger" data-ok>Decline</button>`,
+      onOpen(root, close) { root.querySelector('[data-ok]').onclick = () => { const f = root.querySelector('#dcf'); if (!UI.validate(f)) return; reason = f.reply.value.trim(); close(); }; },
+      onClose() { cb(reason); },
+    });
+  }
+
+  function setTicketStatus(t, status, after) {
+    const apply = (reply) => {
+      const p = S.get('projects', t.projectId);
+      const done = ['Fixed', 'Closed', 'Released'].includes(status);
+      S.update('bugs', t.id, Object.assign({ status, fixedAt: done ? new Date().toISOString() : null }, reply ? { reply } : {}), { noSave: true });
+      if (status === 'Fixed' || status === 'Released') S.log({ type: 'bug', text: `${status === 'Fixed' ? 'fixed bug' : 'shipped feature'} "${t.title}"`, projectId: p.id, clientId: p.clientId, clientVisible: !!t.clientVisible, link: ticketLink(t) }, { noSave: true });
+      if (t.clientVisible) S.notify(S.userIdsForClient(p.clientId), `Your ticket "${t.title}" is now ${status}`, ticketLink(t), isFeat(t) ? 'lightbulb' : 'bug');
+      else S.save();
+      UI.toast(`Ticket marked <b>${esc(status)}</b>.`); after();
+    };
+    if (status === 'Declined') declineReason(t, (r) => (r ? apply(r) : after()));
+    else apply();
+  }
+
+  /** Ticket list. projectId → one project; otherwise every ticket in scope (shows project names). */
+  function renderTickets(panel, { projectId = null, compact = false } = {}) {
     const client = Auth.is('client');
-    const canChange = (b) => !client && (canEdit(p) || b.assigneeId === Auth.empId);
-    const html = bugs.length ? `<div class="list">${bugs.map((b) => `<div class="list-item" style="align-items:flex-start">
-        <span class="feed-ic tone-${UI.toneOf(b.severity)}" style="margin-top:2px">${UI.icon('bug')}</span>
-        <div class="grow"><div class="fw-6">${esc(b.title)} <span class="muted" style="font-weight:400;font-size:12px">${b.id}</span></div>
-          ${b.description ? `<div class="text-2" style="font-size:12.5px">${esc(b.description)}</div>` : ''}
-          <div class="muted" style="font-size:12px;margin-top:3px">${UI.badge(b.severity, null, { noDot: true })} · Reported by ${esc(Calc.person(b.reportedBy).name)} ${U.ago(b.createdAt)}${client ? '' : ` · ${b.assigneeId ? 'Assigned to ' + esc(Calc.empName(b.assigneeId)) : 'Unassigned'}${b.clientVisible ? '' : ' · <b>Internal</b>'}`}</div></div>
-        ${canChange(b) ? `<select class="select input-sm" style="width:auto" data-bstatus="${b.id}" aria-label="Bug status">${UI.options(C.BUG_STATUS, b.status)}</select><button class="btn btn-ghost btn-icon btn-sm" data-bedit="${b.id}" aria-label="Edit bug">${UI.icon('pencil')}</button>` : UI.badge(b.status)}
-      </div>`).join('')}</div>` : UI.empty({ icon: 'bug-off', title: 'No bugs reported', text: client ? 'If something isn\'t working, use "Report an issue".' : 'Nice — nothing open on this project.' });
-    if (compact) { panel.innerHTML = html; }
-    else {
-      panel.innerHTML = `<div class="card"><div class="card-h"><h3>${UI.icon('bug')}Bugs & issues</h3>${Auth.can('bug.create') ? `<button class="btn btn-primary btn-sm" data-add>${UI.icon('plus')}Log bug</button>` : ''}</div><div class="card-b">${html}</div></div>`;
-      const add = panel.querySelector('[data-add]'); if (add) add.onclick = () => openBug(p, null, rerender);
+    const st = { kind: '', open: !compact && !projectId };
+    const draw = () => {
+      const all = Scope.bugs().filter((t) => !projectId || t.projectId === projectId).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      const list = all.filter((t) => (!st.kind || (st.kind === 'Feature') === isFeat(t)) && (!st.open || !ticketDone(t)));
+      const canChange = (t) => { const p = S.get('projects', t.projectId); return !client && p && (canEdit(p) || t.assigneeId === Auth.empId); };
+      const row = (t) => {
+        const feat = isFeat(t), rel = t.releaseId && S.get('releases', t.releaseId);
+        return `<div class="list-item" style="align-items:flex-start">
+        <span class="feed-ic tone-${feat ? 'purple' : UI.toneOf(t.severity)}" style="margin-top:2px">${UI.icon(feat ? 'lightbulb' : 'bug')}</span>
+        <div class="grow" style="min-width:0"><div class="fw-6">${esc(t.title)} <span class="muted" style="font-weight:400;font-size:12px">${t.id} · ${feat ? 'Feature request' : 'Bug'}</span></div>
+          ${t.description ? `<div class="text-2" style="font-size:12.5px">${esc(t.description)}</div>` : ''}
+          ${feat && t.reply ? `<div style="font-size:12.5px;margin-top:4px;padding:6px 10px;border-left:3px solid var(--primary);background:var(--surface-3);border-radius:4px">${UI.icon('reply', 'ico-xs')} <b>Agency reply:</b> ${esc(t.reply)}</div>` : ''}
+          <div class="muted" style="font-size:12px;margin-top:3px">${UI.badge(feat ? t.priority : t.severity, null, { noDot: true })}${projectId ? '' : ` · <a href="${ticketLink(t)}">${esc(Calc.projectName(t.projectId))}</a>`} · Raised by ${esc(Calc.person(t.reportedBy).name)} ${U.ago(t.createdAt)}
+            ${rel ? ` · ${UI.icon('rocket', 'ico-xs')} Shipped in <a href="projects/${t.projectId}?tab=releases"><b>${esc(rel.version)}</b></a>` : t.targetVersion && !ticketDone(t) ? ` · Target ${esc(t.targetVersion)}` : ''}
+            ${client ? '' : ` · ${t.assigneeId ? 'Assigned to ' + esc(Calc.empName(t.assigneeId)) : 'Unassigned'}${t.clientVisible ? '' : ' · <b>Internal</b>'}`}</div></div>
+        ${canChange(t) ? `<select class="select input-sm" style="width:auto" data-tstatus="${t.id}" aria-label="Ticket status">${UI.options(feat ? C.FEATURE_STATUS : C.BUG_STATUS, t.status)}</select><button class="btn btn-ghost btn-icon btn-sm" data-tedit="${t.id}" aria-label="Edit ticket">${UI.icon('pencil')}</button>` : UI.badge(t.status)}
+      </div>`;
+      };
+      const chip = (v, label, n) => `<button class="chip chip-btn ${st.kind === v ? 'active' : ''}" data-kind="${v}">${label} <b>${n}</b></button>`;
+      const filters = `<div class="row wrap" style="gap:6px;margin-bottom:10px">${chip('', 'All', all.length)}${chip('Bug', 'Bugs', all.filter((t) => !isFeat(t)).length)}${chip('Feature', 'Feature requests', all.filter(isFeat).length)}
+        <label class="switch" style="margin-left:auto;font-size:12.5px"><input type="checkbox" data-open ${st.open ? 'checked' : ''}>Open only</label></div>`;
+      const html = list.length ? `<div class="list">${list.map(row).join('')}</div>`
+        : UI.empty({ icon: 'ticket', title: all.length ? 'No tickets match' : 'No tickets yet', text: client ? 'Something broken or missing? Use “New ticket”.' : 'Bugs and feature requests from the team and the client appear here.' });
+      panel.innerHTML = compact ? html : `<div class="card"><div class="card-h"><h3>${UI.icon('ticket')}Tickets</h3>${Auth.can('bug.create') ? `<button class="btn btn-primary btn-sm" data-add>${UI.icon('plus')}New ticket</button>` : ''}</div><div class="card-b">${filters}${html}</div></div>`;
+      const add = panel.querySelector('[data-add]');
+      if (add) add.onclick = () => openTicket({ p: projectId ? S.get('projects', projectId) : null, done: draw });
+    };
+    U.on(panel, 'click', '[data-kind]', (e, el) => { st.kind = el.dataset.kind; draw(); });
+    U.on(panel, 'change', '[data-open]', (e, el) => { st.open = el.checked; draw(); });
+    U.on(panel, 'change', '[data-tstatus]', (e, el) => setTicketStatus(S.get('bugs', el.dataset.tstatus), el.value, draw));
+    U.on(panel, 'click', '[data-tedit]', (e, el) => { const t = S.get('bugs', el.dataset.tedit); openTicket({ p: S.get('projects', t.projectId), ticket: t, done: draw }); });
+    draw();
+  }
+
+  function ticketsPage(el) { renderTickets(el); }
+
+  /* ---------------- releases (software projects) ---------------- */
+  const slug = (x) => String(x).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  /** Download/open link for a release. No real build hosting in the demo → a small placeholder file. */
+  function releaseLink(p, r, cls = 'btn btn-sm') {
+    if (r.url) return `<a class="${cls}" href="${esc(r.url)}" target="_blank" rel="noopener" data-external>${UI.icon(r.platform === 'Web' ? 'external-link' : 'download')}${r.platform === 'Web' ? 'Open' : 'Get build'}</a>`;
+    if (r.platform === 'Web') return p.liveUrl ? `<a class="${cls}" href="${esc(p.liveUrl)}" target="_blank" rel="noopener" data-external>${UI.icon('external-link')}Open</a>` : '';
+    const body = encodeURIComponent(`${p.name} ${r.version} (${r.platform})\nDemo build placeholder — real builds are attached by the project team.\n\n${r.notes || ''}`);
+    return `<a class="${cls}" href="data:text/plain;charset=utf-8,${body}" download="${slug(p.name)}-${slug(r.version)}-${slug(r.platform)}.txt">${UI.icon('download')}Download</a>`;
+  }
+
+  function releasesTab(panel, p, rerender) {
+    const client = Auth.is('client');
+    const rel = Calc.releases(p.id);
+    const can = !client && canEdit(p) && Auth.can('release.manage');
+    const web = p.delivery !== 'app';
+    const shipped = (r) => Scope.bugs().filter((t) => t.releaseId === r.id);
+    const ext = (url, label, icon, cls) => `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener" data-external>${UI.icon(icon)}${label}</a>`;
+    let top;
+    if (web) {
+      const cur = rel[0];
+      top = `<div class="card card-pad"><div class="row between wrap" style="gap:14px;align-items:center">
+        <div style="min-width:0"><div class="section-title" style="margin-bottom:6px">${UI.icon('globe')}Live site</div>
+          ${p.liveUrl ? `<a class="fw-6 truncate" href="${esc(p.liveUrl)}" target="_blank" rel="noopener" data-external style="font-size:15px;display:block">${esc(p.liveUrl.replace(/^https?:\/\//, ''))}</a>` : '<div class="fw-6">Not live yet</div>'}
+          <div class="muted" style="font-size:12.5px;margin-top:4px">${cur ? `Current version <b>${esc(cur.version)}</b> · deployed ${U.date(cur.date)}` : 'No deployments yet'}${p.stagingUrl ? ` · Staging: <a href="${esc(p.stagingUrl)}" target="_blank" rel="noopener" data-external>${esc(p.stagingUrl.replace(/^https?:\/\//, ''))}</a>` : ''}</div></div>
+        <div class="btn-group">${p.stagingUrl ? ext(p.stagingUrl, 'Open staging', 'flask-conical', 'btn') : ''}${p.liveUrl ? ext(p.liveUrl, 'Open live site', 'external-link', 'btn btn-primary') : ''}</div></div></div>`;
+    } else {
+      const latest = U.uniq(rel.map((r) => r.platform)).map((pf) => rel.find((r) => r.platform === pf));
+      top = latest.length ? `<div class="grid grid-12">${latest.map((r) => `<div class="card card-pad col-6"><div class="row between" style="align-items:flex-start;gap:12px">
+          <div><div class="section-title" style="margin-bottom:6px">${UI.icon(r.platform === 'Android' ? 'smartphone' : r.platform === 'iOS' ? 'tablet-smartphone' : 'monitor')}${esc(r.platform)} · latest</div>
+            <div style="font-size:20px;font-weight:700">${esc(r.version)}</div>
+            <div class="muted" style="font-size:12.5px">${U.date(r.date)}${r.size ? ' · ' + U.fileSize(r.size) : ''}</div></div>
+          ${releaseLink(p, r, 'btn btn-primary')}</div>
+          ${r.notes ? `<p class="text-2" style="font-size:12.5px;margin-top:10px">${esc(r.notes)}</p>` : ''}</div>`).join('')}</div>`
+        : `<div class="card card-pad">${UI.empty({ icon: 'package', title: 'No builds yet', text: can ? 'Publish the first build with “New release”.' : 'Your team will publish builds here for you to download.' })}</div>`;
     }
-    panel.querySelectorAll('[data-bstatus]').forEach((sel) => sel.addEventListener('change', () => {
-      const b = S.update('bugs', sel.dataset.bstatus, { status: sel.value, fixedAt: ['Fixed', 'Closed'].includes(sel.value) ? new Date().toISOString() : null }, { noSave: true });
-      if (sel.value === 'Fixed') S.log({ type: 'bug', text: `fixed bug "${b.title}"`, projectId: p.id, clientId: p.clientId, clientVisible: !!b.clientVisible, link: 'projects/' + p.id + '?tab=bugs' }, { noSave: true });
-      S.save();
-      UI.toast(`Bug marked <b>${esc(sel.value)}</b>.`); rerender();
-    }));
-    U.on(panel, 'click', '[data-bedit]', (e, el) => openBug(p, S.get('bugs', el.dataset.bedit), rerender));
+    panel.innerHTML = `<div class="stack">${top}
+      <div class="card"><div class="card-h"><h3>${UI.icon('history')}${web ? 'Deployment history' : 'All versions'}</h3><div class="btn-group">${can && web ? `<button class="btn btn-sm" data-links>${UI.icon('link')}Edit links</button>` : ''}${can ? `<button class="btn btn-primary btn-sm" data-new>${UI.icon('rocket')}New release</button>` : ''}</div></div>
+        <div class="card-b">${rel.length ? `<div class="list">${rel.map((r, i) => {
+          const feats = shipped(r);
+          return `<div class="list-item" style="align-items:flex-start">
+            <span class="feed-ic tone-${i === 0 ? 'success' : 'neutral'}" style="margin-top:2px">${UI.icon('tag')}</span>
+            <div class="grow" style="min-width:0"><div class="fw-6">${esc(r.version)} ${web ? '' : `<span class="chip">${esc(r.platform)}</span>`} ${i === 0 || (!web && rel.find((x) => x.platform === r.platform) === r) ? UI.badge('Latest', 'success') : ''}</div>
+              <div class="text-2" style="font-size:12.5px">${esc(r.notes || '')}</div>
+              ${feats.length ? `<div style="font-size:12px;margin-top:3px">${UI.icon('lightbulb', 'ico-xs')} Delivers: ${feats.map((t) => esc(t.title)).join(', ')}</div>` : ''}
+              <div class="muted" style="font-size:12px;margin-top:3px">${U.date(r.date)}${r.size ? ' · ' + U.fileSize(r.size) : ''}${client ? '' : ' · by ' + esc(Calc.empName(r.createdBy))}</div></div>
+            ${web ? '' : releaseLink(p, r)}</div>`;
+        }).join('')}</div>` : UI.empty({ icon: 'history', title: 'No releases yet' })}</div></div></div>`;
+    const q = (x) => panel.querySelector(x);
+    if (q('[data-links]')) q('[data-links]').onclick = () => openForm({ project: p });
+    if (q('[data-new]')) q('[data-new]').onclick = () => releaseForm(p, rerender);
+  }
+
+  function releaseForm(p, done) {
+    const web = p.delivery !== 'app';
+    const open = Scope.bugs().filter((t) => t.projectId === p.id && isFeat(t) && !ticketDone(t));
+    UI.modal({
+      title: `New release — ${p.name}`, size: 'md',
+      desc: web ? 'Record a deployment. The client sees it in their portal.' : 'Publish a build. It becomes the latest download for its platform; older builds stay in the history.',
+      body: `<form class="form-grid" id="rlf">
+        ${UI.field('Version', `<input class="input" name="version" required placeholder="v1.3.0" pattern="v?\\d+(\\.\\d+){0,3}.*">`, { required: true })}
+        ${UI.field('Release date', `<input class="input" type="date" name="date" required value="${U.ymd(new Date())}">`, { required: true })}
+        ${web ? '' : UI.field('Platform', `<select class="select" name="platform">${UI.options(C.APP_PLATFORMS)}</select>`)}
+        ${web ? '' : UI.field('Build file', `<input class="input" type="file" name="build">`, { help: 'Demo: only the file name and size are kept.' })}
+        ${web ? '' : UI.field('Download link (optional)', `<input class="input" type="url" name="url" placeholder="https://… (store, TestFlight, drive)">`, { span: true })}
+        ${UI.field('Release notes', `<textarea class="textarea" name="notes" required placeholder="What changed in this version?"></textarea>`, { required: true, span: true })}
+        ${open.length ? UI.field('Delivers these feature requests', `<div class="stack" style="gap:6px">${open.map((t) => `<label class="switch"><input type="checkbox" name="ships[]" value="${t.id}">${esc(t.title)} <span class="muted">${t.id}</span></label>`).join('')}</div>`, { span: true, help: 'Ticked requests are marked Released and the client is told which version has them.' }) : ''}
+      </form>`,
+      footer: `<button class="btn" data-close>Cancel</button><button class="btn btn-primary" data-ok>${UI.icon('rocket')}Publish release</button>`,
+      onOpen(root, close) {
+        root.querySelector('[data-ok]').onclick = () => {
+          const f = root.querySelector('#rlf');
+          if (!UI.validate(f)) return;
+          const v = UI.formValues(f), file = f.build && f.build.files[0];
+          const r = S.insert('releases', { projectId: p.id, version: v.version.startsWith('v') ? v.version : 'v' + v.version, platform: web ? 'Web' : v.platform, date: U.combine(v.date, '12:00'), notes: v.notes, url: v.url || '', size: file ? file.size : 0, fileName: file ? file.name : '', createdBy: Auth.empId }, { noSave: true });
+          (v.ships || []).forEach((id) => S.update('bugs', id, (t) => { t.status = 'Released'; t.releaseId = r.id; t.fixedAt = r.date; t.reply = t.reply || `Shipped in ${r.version}.`; }, { noSave: true }));
+          S.log({ type: 'project', text: `released ${r.version}${web ? '' : ' (' + r.platform + ')'} of "${p.name}"`, projectId: p.id, clientId: p.clientId, company: true, clientVisible: true, link: 'projects/' + p.id + '?tab=releases' }, { noSave: true });
+          S.notify(S.userIdsForClient(p.clientId), `${p.name} ${r.version} is ${web ? 'live' : 'ready to download'}`, 'projects/' + p.id + '?tab=releases', 'rocket');
+          UI.toast(`Release <b>${esc(r.version)}</b> published.`); close(); done();
+        };
+      },
+    });
   }
 
   /* discussions: inline project thread */
@@ -495,19 +647,29 @@
         (Auth.can('task.create') && editable ? `<button class="btn btn-primary" data-addtask>${UI.icon('plus')}Add task</button>` : ''),
     }) + '<div data-tabs></div>';
     const tasks = Calc.projectTasks(p.id);
-    const tabs = client ? [
+    const sw = Calc.isSoftware(p);
+    const openTickets = Scope.bugs().filter((b) => b.projectId === p.id && !ticketDone(b)).length;
+    const contracts = AOS.Contracts ? AOS.Contracts.forProject(p.id) : [];
+    const releasesT = sw && { id: 'releases', label: p.delivery === 'app' ? 'Downloads' : 'Releases', icon: p.delivery === 'app' ? 'download' : 'rocket', count: Calc.releases(p.id).length, render: (pn) => releasesTab(pn, p, rerender) };
+    const ticketsT = { id: 'tickets', label: 'Tickets', icon: 'ticket', count: openTickets, render: (pn) => renderTickets(pn, { projectId: p.id }) };
+    const contractsT = (Auth.is('admin') || (client && contracts.length)) && AOS.Contracts && { id: 'contracts', label: 'Contracts', icon: 'file-signature', count: contracts.length, render: (pn) => AOS.Contracts.renderList(pn, { clientId: p.clientId, projectId: p.id }) };
+    const tabs = (client ? [
       { id: 'overview', label: 'Overview', icon: 'layout-dashboard', render: (pn) => overviewTab(pn, p) },
+      releasesT,
       { id: 'milestones', label: 'Milestones', icon: 'flag', count: Calc.projectMilestones(p.id).filter((m) => m.clientVisible).length, render: (pn) => milestonesTab(pn, p, rerender) },
+      ticketsT, contractsT,
     ] : [
       { id: 'overview', label: 'Overview', icon: 'layout-dashboard', render: (pn) => overviewTab(pn, p) },
       { id: 'tasks', label: Auth.is('employee') ? 'My tasks' : 'Tasks', icon: 'list-checks', count: Auth.is('employee') ? tasks.filter((t) => (t.assignees || []).includes(Auth.empId)).length : tasks.length, render: (pn) => AOS.Tasks && AOS.Tasks.renderList ? AOS.Tasks.renderList(pn, { projectId: p.id }) : (pn.innerHTML = UI.empty({ title: 'Tasks module unavailable' })) },
       { id: 'milestones', label: 'Milestones', icon: 'flag', count: Calc.projectMilestones(p.id).length, render: (pn) => milestonesTab(pn, p, rerender) },
+      releasesT,
       { id: 'team', label: 'Team', icon: 'users', count: U.uniq(p.team.concat(p.managerId)).length, render: (pn) => teamTab(pn, p, rerender) },
-      { id: 'bugs', label: 'Bugs', icon: 'bug', count: Scope.bugs().filter((b) => b.projectId === p.id && !['Fixed', 'Closed'].includes(b.status)).length, render: (pn) => bugsTab(pn, p, false) },
+      ticketsT,
       { id: 'files', label: 'Files', icon: 'folder-open', render: (pn) => AOS.Comm && AOS.Comm.renderFiles ? AOS.Comm.renderFiles(pn, { projectId: p.id, clientId: p.clientId }) : (pn.innerHTML = `<div class="card card-pad">${filesFallback(p)}</div>`) },
+      contractsT,
       { id: 'discussions', label: 'Discussions', icon: 'messages-square', render: (pn) => discussionTab(pn, p) },
       { id: 'activity', label: 'Activity', icon: 'activity', render: (pn) => activityTab(pn, p) },
-    ];
+    ]).filter(Boolean);
     UI.tabs(el.querySelector('[data-tabs]'), { tabs, key: 'tab' });
     const q = (s) => el.querySelector(s);
     if (q('[data-edit]')) q('[data-edit]').onclick = () => openForm({ project: p });
@@ -518,5 +680,7 @@
   AOS.Router.register('projects', { title: 'Projects', roles: ['admin', 'manager', 'employee', 'client'], render: listPage });
   AOS.Router.register('projects/:id', { title: (pr) => (S.get('projects', pr.id) || {}).name || 'Project', roles: ['admin', 'manager', 'employee', 'client'], render: detailPage });
 
-  AOS.Projects = { renderList, openForm, setStatus, PROGRESS_TIP };
+  AOS.Router.register('tickets', { title: 'Tickets', roles: ['admin', 'manager', 'employee', 'client'], render: ticketsPage });
+
+  AOS.Projects = { renderList, openForm, setStatus, PROGRESS_TIP, openTicket, releaseLink };
 })(window.AOS);

@@ -436,9 +436,10 @@
         { id: 'reports', label: 'Reports', icon: 'bar-chart-3', render: embed(mod('Reports', 'renderClient'), c.id) },
         { id: 'comms', label: 'Communication', icon: 'messages-square', count: threads.length, render: embed(mod('Comm', 'renderThreads'), { clientId: c.id }) },
         { id: 'files', label: 'Files', icon: 'folder-open', count: files.length, render: embed(mod('Comm', 'renderFiles'), { clientId: c.id }) },
+        admin && AOS.Contracts && { id: 'contracts', label: 'Contracts', icon: 'file-signature', count: AOS.Contracts.forClient(c.id).length, render: (host) => AOS.Contracts.renderList(host, { clientId: c.id }) },
         { id: 'subscription', label: 'Subscription', icon: 'indian-rupee', render: (host) => admin ? AOS.Subs.renderClient(host, c.id) : (host.innerHTML = `<div class="card">${UI.empty({ icon: 'lock', title: 'Restricted', text: 'Subscription and payment details are visible to the agency admin only.' })}</div>`) },
         { id: 'activity', label: 'Activity', icon: 'activity', count: acts.length, render: (host) => activity(host, acts) },
-      ],
+      ].filter(Boolean),
     });
   }
 

@@ -23,7 +23,7 @@
   }
 
   function build() {
-    const db = { meta: { version: 1, seededAt: new Date().toISOString(), counters: {} }, settings: {} };
+    const db = { meta: { version: 2, seededAt: new Date().toISOString(), counters: {} }, settings: {} };
 
     db.settings = {
       agencyName: 'Pixelnest Digital', agencyId: 'AG-101', clientApprovalDefault: true,
@@ -173,6 +173,25 @@
       P('PR-208', 'CL-1005', 'Clinic Website Revamp', 'Web Development', 'EM-12', ['EM-16', 'EM-15'], -42, 40, 'Medium', 'On Hold', 160000, 'New website with doctor directory and appointment booking. On hold pending content from client.'),
     ];
     db.meta.counters.projects = 208;
+    // software delivery: web apps open by link, applications are downloaded (.example = reserved demo domains)
+    Object.assign(db.projects.find((p) => p.id === 'PR-202'), { delivery: 'web', liveUrl: 'https://order.spiceroute.example', stagingUrl: 'https://staging.order.spiceroute.example' });
+    Object.assign(db.projects.find((p) => p.id === 'PR-206'), { delivery: 'app' });
+    Object.assign(db.projects.find((p) => p.id === 'PR-208'), { delivery: 'web', liveUrl: '', stagingUrl: 'https://staging.medicareplus.example' });
+
+    /* ================= RELEASES ================= */
+    const RL = (id, projectId, version, platform, date, notes, extra = {}) => Object.assign({ id, projectId, version, platform, date: r(date), notes, url: '', size: 0, createdBy: 'EM-16', createdAt: r(date) }, extra);
+    db.releases = [
+      RL('RL-101', 'PR-202', 'v1.0.0', 'Web', -20, 'First public launch — full menu, cart and Razorpay checkout.'),
+      RL('RL-102', 'PR-202', 'v1.1.0', 'Web', -9, 'Live order tracking and saved delivery addresses.'),
+      RL('RL-103', 'PR-202', 'v1.2.0', 'Web', -2, 'Coupon codes, WebP menu images (3× faster on 4G), cart rounding fix.'),
+      RL('RL-104', 'PR-208', 'v0.3.0', 'Web', -25, 'Staging build: doctor directory and appointment form (content pending).'),
+      RL('RL-105', 'PR-206', 'v0.9.0', 'Android', -21, 'Beta for internal testing — OTP login and class list.', { size: 38400000 }),
+      RL('RL-106', 'PR-206', 'v1.0.0', 'Android', -12, 'Class booking, push notifications, OTP fix for Jio numbers.', { size: 41200000 }),
+      RL('RL-107', 'PR-206', 'v1.0.0', 'iOS', -11, 'First TestFlight build for the UrbanFit team.', { url: 'https://testflight.example/urbanfit', size: 52800000 }),
+      RL('RL-108', 'PR-206', 'v1.1.0', 'Android', -3, 'Apple-style quick sign-in, booking reminders, faster class search.', { size: 42100000 }),
+      RL('RL-109', 'PR-206', 'v1.1.0', 'iOS', -3, 'Sign in with Apple, booking reminders, faster class search.', { url: 'https://testflight.example/urbanfit', size: 54100000 }),
+    ];
+    db.meta.counters.releases = 109;
 
     /* ================= MILESTONES ================= */
     const M = (projectId, title, due, status, approvedDays) => ({ id: 'MS-' + (301 + (db.milestones || []).length), projectId, title, due: r(due), status, approvedAt: approvedDays !== undefined ? r(approvedDays) : null, approvedBy: approvedDays !== undefined ? 'EM-12' : null, clientVisible: true });
@@ -254,7 +273,33 @@
       { id: 'BG-604', projectId: 'PR-206', title: 'App crashes when cancelling a booking (Android 11)', description: 'Null state in booking provider. Internal only until reproduced.', severity: 'High', status: 'Open', reportedBy: 'EM-16', assigneeId: 'EM-16', clientVisible: false, createdAt: r(-1) },
       { id: 'BG-605', projectId: 'PR-208', title: 'Contact form receiving spam', description: 'Add reCAPTCHA / honeypot.', severity: 'Low', status: 'Open', reportedBy: 'EM-12', assigneeId: 'EM-16', clientVisible: true, createdAt: r(-20) },
     ];
-    db.meta.counters.bugs = 605;
+    // feature requests share the tickets collection (kind: 'Feature'); everything else is a bug
+    db.bugs.push(
+      { id: 'BG-605', kind: 'Feature', projectId: 'PR-202', title: 'Table reservations from the ordering site', description: 'Guests should be able to book a table for dine-in, not just order delivery.', priority: 'Important', status: 'Planned', reply: 'Scoped for v1.3 — designs are in progress.', targetVersion: 'v1.3.0', reportedBy: 'client:CL-1001', assigneeId: 'EM-16', clientVisible: true, createdAt: r(-6) },
+      { id: 'BG-606', kind: 'Feature', projectId: 'PR-206', title: 'Sign in with Apple on iPhone', description: 'Many members use iPhones and do not want to type OTPs every time.', priority: 'Must have', status: 'Released', reply: 'Shipped in v1.1.0.', releaseId: 'RL-109', reportedBy: 'client:CL-1004', assigneeId: 'EM-16', clientVisible: true, createdAt: r(-14) },
+      { id: 'BG-607', kind: 'Feature', projectId: 'PR-206', title: 'Dark mode for the member app', description: 'Members asked for a dark theme for late-night workouts.', priority: 'Nice to have', status: 'Declined', reply: 'Outside the agreed scope for launch. We can quote it as a change order after go-live.', reportedBy: 'client:CL-1004', assigneeId: null, clientVisible: true, createdAt: r(-10) },
+      { id: 'BG-608', kind: 'Feature', projectId: 'PR-202', title: 'WhatsApp order status updates', description: 'Send "order confirmed / out for delivery" messages on WhatsApp.', priority: 'Important', status: 'Requested', reply: '', reportedBy: 'client:CL-1001', assigneeId: null, clientVisible: true, createdAt: r(-1) },
+    );
+    db.meta.counters.bugs = 608;
+
+    /* ================= CONTRACTS ================= */
+    const CT = (id, clientId, projectId, title, type, value, start, end, status, extra = {}) => Object.assign({
+      id, clientId, projectId, title, type, value, startDate: r(start), endDate: r(end), status, fileName: title.replace(/[^a-z0-9]+/gi, '-') + '.pdf',
+      terms: 'Scope, deliverables and timelines as described in the attached document. Payment: 50% advance, balance on delivery. Either party may terminate with 30 days written notice. Work product IP transfers to the client on full payment.',
+      sentAt: status === 'Draft' ? null : r(start - 2), createdBy: 'EM-11', createdAt: r(start - 3),
+    }, extra);
+    const signed = (name, days, extra = {}) => Object.assign({ signerName: name, signedAt: r(days), signedVia: 'portal', signature: null }, extra);
+    db.contracts = [
+      CT('CT-3001', 'CL-1001', null, 'Master Services Agreement — Spice Route Kitchens', 'Master agreement', 0, -200, 165, 'Signed', signed('Rajesh Gupta', -199)),
+      CT('CT-3002', 'CL-1001', 'PR-202', 'SOW — Online Ordering Web App', 'Statement of work', 240000, -34, 40, 'Signed', signed('Rajesh Gupta', -33)),
+      CT('CT-3003', 'CL-1001', 'PR-202', 'Change Order — Table reservations module', 'Change order', 45000, -1, 60, 'Sent', { terms: 'Adds table reservations (requested ticket BG-605) to the ordering web app. Delivery with v1.3.0. Fee ₹45,000, invoiced on release.' }),
+      CT('CT-3004', 'CL-1002', null, 'Master Services Agreement — GreenLeaf Organics', 'Master agreement', 0, -150, 215, 'Signed', signed('Neha Agarwal', -149, { signedVia: 'offline' })),
+      CT('CT-3005', 'CL-1003', null, 'Festive Season Retainer', 'Retainer', 150000, -62, 30, 'Signed', signed('Mohit Agarwal', -61)),
+      CT('CT-3006', 'CL-1004', null, 'Mutual NDA — UrbanFit Gyms', 'NDA', 0, -112, 253, 'Signed', signed('Vivek Reddy', -111)),
+      CT('CT-3007', 'CL-1004', 'PR-206', 'SOW — UrbanFit Member App (Phase 2)', 'Statement of work', 180000, -2, 90, 'Sent', { terms: 'Phase 2: trainer chat, diet plans and in-app payments for personal training. 6 weeks after sign-off. Fee ₹1,80,000 in three milestones.' }),
+      CT('CT-3008', 'CL-1005', 'PR-208', 'SOW — Clinic Website Revamp', 'Statement of work', 160000, 0, 120, 'Draft'),
+    ];
+    db.meta.counters.contracts = 3008;
 
     /* ================= SOCIAL POSTS ================= */
     db.posts = [];

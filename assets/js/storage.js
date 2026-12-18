@@ -15,6 +15,7 @@
     bugs: ['BG', 600], posts: ['PO', 700], leads: ['LD', 800], subscriptions: ['SB', 1000],
     payments: ['PY', 2000], activities: ['AC', 5000], threads: ['TH', 100], notifications: ['NT', 100],
     files: ['FL', 100], worklogs: ['WL', 100], announcements: ['AN', 10],
+    releases: ['RL', 100], contracts: ['CT', 3000],
   };
 
   const listeners = [];
@@ -28,7 +29,7 @@
         const raw = localStorage.getItem(KEY);
         if (raw) { db = JSON.parse(raw); }
       } catch (e) { db = null; }
-      if (!db || !db.meta || db.meta.version !== 1) {
+      if (!db || !db.meta || db.meta.version !== 2) {
         db = AOS.Seed.build();
         Store.save(true);
       }

@@ -28,6 +28,7 @@
     'sub.manage': ['admin'], 'payment.record': ['admin'], 'payment.verify': ['admin'], 'finance.view': ['admin'],
     'employee.manage': ['admin'], 'team.manage': ['admin'], 'perf.view': ['admin', 'manager'],
     'announce': ['admin'], 'bug.create': ['admin', 'manager', 'employee', 'client'], 'file.upload': ['admin', 'manager', 'employee', 'client'],
+    'release.manage': ['admin', 'manager'], 'contract.manage': ['admin'], 'contract.sign': ['client'],
     'feed.employees': ['admin', 'manager'], 'internal.chat': ['admin', 'manager', 'employee'],
   };
 
@@ -119,6 +120,13 @@
     },
     milestones() { const pids = Scope.projectIds(); return S.all('milestones').filter((m) => pids.includes(m.projectId) && (!Auth.is('client') || m.clientVisible)); },
     bugs() { const pids = Scope.projectIds(); return S.all('bugs').filter((b) => pids.includes(b.projectId) && (!Auth.is('client') || b.clientVisible)); },
+    releases() { const pids = Scope.projectIds(); return S.all('releases').filter((r) => pids.includes(r.projectId)); },
+    /** Clients never see drafts; managers/employees don't handle contracts. */
+    contracts() {
+      if (Auth.is('admin')) return S.all('contracts');
+      if (Auth.is('client')) return S.all('contracts').filter((c) => c.clientId === Auth.clientId && c.status !== 'Draft');
+      return [];
+    },
     accounts() { const cids = Auth.is('admin') ? null : Scope.clientIds(); return S.all('socialAccounts').filter((a) => !cids || cids.includes(a.clientId)); },
     posts() {
       const all = S.all('posts');

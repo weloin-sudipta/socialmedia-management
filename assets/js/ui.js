@@ -11,11 +11,11 @@
 
   /* ---------- status → tone map (used by UI.badge) ---------- */
   const TONES = {
-    success: ['Active', 'Approved', 'Published', 'Completed', 'Verified', 'Converted', 'Connected', 'Paid', 'Fixed', 'Closed', 'Genuine', 'Done'],
-    info: ['In Progress', 'Scheduled', 'Qualified', 'Assigned', 'Planning', 'Trial', 'Onboarding', 'Upgrade', 'New'],
-    warning: ['Pending', 'Under Review', 'Submitted', 'Awaiting Approval', 'Verification Pending', 'On Hold', 'Rework', 'Changes Requested', 'Invited', 'Partially Published', 'Renewal', 'Medium', 'On Leave'],
-    danger: ['Failed', 'Rejected', 'Cancelled', 'Expired', 'Overdue', 'Spam', 'Suspended', 'Open', 'Critical', 'Urgent', 'Token expired', 'Disabled', 'Disconnected', 'High'],
-    neutral: ['Draft', 'Created', 'Inactive', 'Archived', 'Low', 'Not required', 'Paused'],
+    success: ['Active', 'Approved', 'Published', 'Completed', 'Verified', 'Converted', 'Connected', 'Paid', 'Fixed', 'Closed', 'Genuine', 'Done', 'Released', 'Signed'],
+    info: ['In Progress', 'Scheduled', 'Qualified', 'Assigned', 'Planning', 'Trial', 'Onboarding', 'Upgrade', 'New', 'Planned', 'Requested'],
+    warning: ['Pending', 'Under Review', 'Submitted', 'Awaiting Approval', 'Verification Pending', 'On Hold', 'Rework', 'Changes Requested', 'Invited', 'Partially Published', 'Renewal', 'Medium', 'On Leave', 'Sent', 'Important'],
+    danger: ['Failed', 'Rejected', 'Cancelled', 'Expired', 'Overdue', 'Spam', 'Suspended', 'Open', 'Critical', 'Urgent', 'Token expired', 'Disabled', 'Disconnected', 'High', 'Declined', 'Must have'],
+    neutral: ['Draft', 'Created', 'Inactive', 'Archived', 'Low', 'Not required', 'Paused', 'Nice to have'],
   };
   const toneOf = (s) => { for (const [t, list] of Object.entries(TONES)) if (list.includes(s)) return t; return 'neutral'; };
 
@@ -77,10 +77,13 @@
       return opts.label === false ? bar : `<div class="progress-row">${bar}<span style="min-width:34px;text-align:right">${p}%</span></div>`;
     },
 
-    /** Page header. actions = HTML string. crumbs = [{label, href}] */
-    pageHeader({ title, desc = '', actions = '', crumbs = null, icon = null }) {
-      const cr = crumbs ? `<div class="crumbs">${crumbs.map((c, i) => (i ? UI.icon('chevron-right') : '') + (c.href ? `<a href="${esc(c.href)}">${esc(c.label)}</a>` : `<span>${esc(c.label)}</span>`)).join('')}</div>` : '';
-      return `<div class="page-h"><div style="min-width:0">${cr}<h1>${icon ? UI.icon(icon) : ''}${esc(title)}</h1>${desc ? `<p class="desc">${desc}</p>` : ''}</div>${actions ? `<div class="btn-group">${actions}</div>` : ''}</div>`;
+    /** Page header. The top page-strip already shows the section name, so list pages render only their actions.
+     *  Record pages (crumbs given) push their own title + crumbs into the strip and keep desc as a meta line. */
+    pageHeader({ title, desc = '', actions = '', crumbs = null }) {
+      if (crumbs && AOS.App) AOS.App.setStrip(title, crumbs);
+      const meta = crumbs && desc ? `<p class="desc">${desc}</p>` : '';
+      if (!meta && !actions) return '';
+      return `<div class="page-h"><div style="min-width:0">${meta}</div>${actions ? `<div class="btn-group">${actions}</div>` : ''}</div>`;
     },
 
     /** Dashboard welcome banner (dark green hero). stats: [{ label, value, dot? }] */

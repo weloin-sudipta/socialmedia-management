@@ -11,6 +11,8 @@
   const myOpenTasks = () => AOS.Scope.tasks().filter((t) => ['Assigned', 'Rework', 'Created'].includes(t.status)).length;
   const postsAwaiting = () => AOS.Scope.posts().filter((p) => p.status === 'Awaiting Approval').length;
   const clientApprovals = () => AOS.Scope.posts().filter((p) => p.requireClientApproval && p.approvals.client.status === 'Pending').length;
+  const openTickets = () => AOS.Scope.bugs().filter((t) => ['Open', 'Requested'].includes(t.status)).length;
+  const toSign = () => AOS.Scope.contracts().filter((c) => AOS.Contracts && AOS.Contracts.awaiting(c)).length;
   const pendingPayments = () => S.where('payments', (p) => p.status === 'Pending').length;
 
   const NAV = {
@@ -24,15 +26,15 @@
     admin: [
       { group: 'Workspace' },
       ['home', 'Overview', 'layout-dashboard'], ['clients', 'Clients', 'users-round'], ['leads', 'Leads', 'magnet'],
-      ['projects', 'Projects', 'folder-kanban'], ['tasks', 'Tasks', 'list-checks', awaitingReview],
+      ['projects', 'Projects', 'folder-kanban'], ['tasks', 'Tasks', 'list-checks', awaitingReview], ['tickets', 'Tickets', 'ticket', openTickets],
       { group: 'Team' }, ['employees', 'Employees', 'id-card'], ['teams', 'Teams', 'users'],
       { group: 'Marketing' }, ['social', 'Social Studio', 'send', postsAwaiting], ['calendar', 'Content Calendar', 'calendar-days'],
       { group: 'Collaboration' }, ['activity', 'Activity Hub', 'activity'], ['messages', 'Communication', 'messages-square'],
-      { group: 'Business' }, ['reports', 'Reports', 'bar-chart-3'], ['subscriptions', 'Subscriptions', 'indian-rupee', pendingPayments], ['settings', 'Settings', 'settings'],
+      { group: 'Business' }, ['contracts', 'Contracts', 'file-signature', toSign], ['reports', 'Reports', 'bar-chart-3'], ['subscriptions', 'Subscriptions', 'indian-rupee', pendingPayments], ['settings', 'Settings', 'settings'],
     ],
     manager: [
       { group: 'Workspace' },
-      ['home', 'Overview', 'layout-dashboard'], ['projects', 'Projects', 'folder-kanban'], ['tasks', 'Tasks', 'list-checks', awaitingReview],
+      ['home', 'Overview', 'layout-dashboard'], ['projects', 'Projects', 'folder-kanban'], ['tasks', 'Tasks', 'list-checks', awaitingReview], ['tickets', 'Tickets', 'ticket', openTickets],
       ['clients', 'Clients', 'users-round'], ['leads', 'Leads', 'magnet'], ['employees', 'My Team', 'id-card'],
       { group: 'Marketing' }, ['social', 'Social Studio', 'send', postsAwaiting], ['calendar', 'Content Calendar', 'calendar-days'],
       { group: 'Collaboration' }, ['activity', 'Activity Hub', 'activity'], ['messages', 'Communication', 'messages-square'], ['worklogs', 'Work Logs', 'notebook-pen'],
@@ -40,7 +42,7 @@
     ],
     employee: [
       { group: 'My Work' },
-      ['home', 'My Dashboard', 'layout-dashboard'], ['tasks', 'My Tasks', 'list-checks', myOpenTasks], ['projects', 'My Projects', 'folder-kanban'],
+      ['home', 'My Dashboard', 'layout-dashboard'], ['tasks', 'My Tasks', 'list-checks', myOpenTasks], ['projects', 'My Projects', 'folder-kanban'], ['tickets', 'Tickets', 'ticket'],
       ['worklogs', 'Daily Work Log', 'notebook-pen'], ['leads', 'My Leads', 'magnet'],
       { group: 'Marketing' }, ['social', 'Social Studio', 'send'], ['calendar', 'Content Calendar', 'calendar-days'],
       { group: 'Collaboration' }, ['activity', 'Activity Hub', 'activity'], ['messages', 'Communication', 'messages-square'],
@@ -49,8 +51,8 @@
     client: [
       { group: 'Your Business' },
       ['home', 'Overview', 'layout-dashboard'], ['social', 'Social Performance', 'trending-up', clientApprovals], ['leads', 'Leads', 'magnet'],
-      ['projects', 'Projects', 'folder-kanban'], ['reports', 'Monthly Reports', 'file-bar-chart'],
-      { group: 'Work With Us' }, ['messages', 'Messages', 'messages-square'], ['files', 'Files & Deliverables', 'folder-open'], ['subscriptions', 'Billing', 'receipt-indian-rupee'],
+      ['projects', 'Projects', 'folder-kanban'], ['tickets', 'Tickets', 'ticket'], ['reports', 'Monthly Reports', 'file-bar-chart'],
+      { group: 'Work With Us' }, ['messages', 'Messages', 'messages-square'], ['files', 'Files & Deliverables', 'folder-open'], ['contracts', 'Contracts', 'file-signature', toSign], ['subscriptions', 'Billing', 'receipt-indian-rupee'],
       ['activity', 'Updates', 'activity'], ['settings', 'Settings', 'settings'],
     ],
   };
@@ -173,6 +175,8 @@
         can('project.create') && AOS.Projects && { label: 'New project', icon: 'folder-plus', onClick: () => AOS.Projects.openForm({}) },
         can('task.create') && AOS.Tasks && { label: 'New task', icon: 'list-plus', onClick: () => AOS.Tasks.openForm({}) },
         can('post.create') && !Auth.is('client') && { label: 'New social post', icon: 'send', onClick: go('social/compose') },
+        can('bug.create') && AOS.Projects && { label: 'New ticket', icon: 'ticket', onClick: () => AOS.Projects.openTicket({}) },
+        can('contract.manage') && AOS.Contracts && { label: 'New contract', icon: 'file-signature', onClick: () => AOS.Contracts.openForm({}) },
         can('lead.create') && AOS.Leads && { label: 'New lead', icon: 'magnet', onClick: () => AOS.Leads.openForm({}) },
         can('sub.manage') && AOS.Subs && { label: 'New subscription', icon: 'receipt', onClick: () => AOS.Subs.openForm({}) },
       ].filter(Boolean);
@@ -232,9 +236,15 @@
       let group = '', label = '';
       for (const it of NAV[Auth.user.role]) { if (it.group) group = it.group; else if (it[0] === key) { label = it[1]; break; } }
       if (!label) { const r = AOS.Router.current && AOS.Router.current.route; label = r && typeof r.title === 'string' ? r.title : ''; group = ''; }
+      App.setStrip(label || 'Home', [group && { label: group }, label && { label }].filter(Boolean));
+    },
+
+    /** Top strip: title + "Home / …" breadcrumb. crumbs = [{label, href?}]; record pages call this via UI.pageHeader. */
+    setStrip(title, crumbs) {
       const st = document.querySelector('[data-strip-title]'), sc = document.querySelector('[data-strip-crumbs]');
-      if (st) st.textContent = t(label || 'Home');
-      if (sc) sc.innerHTML = `<a href="home">${esc(t('Home'))}</a>${group ? `<span>/</span><span>${esc(t(group))}</span>` : ''}${label ? `<span>/</span><b>${esc(t(label))}</b>` : ''}`;
+      if (st) st.textContent = t(title);
+      if (sc) sc.innerHTML = [{ label: 'Home', href: 'home' }].concat(crumbs).map((c, i, a) => (i ? '<span>/</span>' : '')
+        + (c.href ? `<a href="${esc(c.href)}">${esc(t(c.label))}</a>` : i === a.length - 1 ? `<b>${esc(t(c.label))}</b>` : `<span>${esc(t(c.label))}</span>`)).join('');
     },
 
     refreshBadges() {
